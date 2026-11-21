@@ -21,7 +21,7 @@
 - [Apps Script backends](Apps-Script-Backends)
 - [E2E tests](E2E-Tests)
 
-**Operations apps**
+**Apps**
 - [Overview](Operations-Overview)
 - [Architecture](Operations-Architecture)
 - [Server (`/api/ops`)](Operations-Server)
