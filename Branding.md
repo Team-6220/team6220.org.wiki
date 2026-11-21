@@ -17,7 +17,7 @@ How the look of the site is controlled today, exactly which files to edit to cha
 - Write **6220**, never "622o".
 - **No feather** decoration. Shadows, animations and dot patterns from the main site are welcome in apps.
 - **Light and dark**: everything gets one light/dark button. Dark is the default and the device setting is ignored. The
-  button is in the shared sidebar; the choice is saved in the browser as `team6220.theme` and put on
+  choice is in the account menu of the frame and in Account and settings; it is saved in the browser as `team6220.theme` and put on
   `<html data-theme="...">`.
   WingIt follows it too, but its drawings (match view, diagrams, figures) are made for a dark background, so they stay
   dark inside the light page.
@@ -26,9 +26,10 @@ How the look of the site is controlled today, exactly which files to edit to cha
   (`--ink` is the surface, `--paper` the text) and lists the parts that keep their dark look (photo banners, gold boxes,
   the grey "paper" sections). Gold used as text is `var(--gold-text)`; it is always Primary Gold `#ffa300`, on the light page too (team decision, Nov 2026). Sponsor logos are
   white-only files, so they are inverted on the light page until color versions exist (#161).
-- **Sidebar**: every app shows the same sidebar (`packages/assets/scripts/app-sidebar.js`, styles in
-  `packages/assets/styles/app-sidebar.css`): main site, all apps, then fullscreen, light/dark and account at the bottom.
-  It lists the apps in `packages/assets/data/apps.json`.
+- **The frame**: every app sits in the same frame (`packages/assets/scripts/app-sidebar.js`, styles in
+  `packages/assets/styles/app-sidebar.css`): the rail of apps (6220 mark on top, search and account at the bottom), the
+  open app's menu panel, and "Return to main site". It lists the apps in `packages/assets/data/apps.json`. How it
+  behaves: [UX rules, section 7a](UX-Rules#7a-the-frame-rail-panel-pins-and-settings).
 - **Page furniture**: `packages/ui/src/app.css` has the page column, header, panels, form fields, tables, status
   messages and the demo strip (`t-page`, `t-header`, `t-panel`, `t-field`, `t-table`, `t-status`, ...). `apps/template` shows
   one of each. `AppLayout` loads it, so an app's own CSS only covers what is special

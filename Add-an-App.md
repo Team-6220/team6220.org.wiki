@@ -24,8 +24,10 @@ Rules you must keep (from the [migration plan](History-Migration-Plan)):
 - **Apps never import the Wix SDK.** They call functions from `@team6220/data`.
 - **Each app owns its folder** and gets a CODEOWNERS line.
 - **React 18 only** (the Wix integration needs `react ^18.3`).
-- **Brand comes from `@team6220/ui`** ([Branding](Branding)). Use the shared classes in `packages/ui/src/app.css` (`t-page`, `t-header`, `t-panel`,
-  `t-button`, ...) before writing your own; the sidebar, light/dark mode and fonts come with `AppLayout`.
+- **Brand and building blocks come from `@team6220/ui`** ([Branding](Branding)). Build screens from the shared kit
+  (`Screen`, `PageHeader`, `Section`, `Btn`, `Pill`, `StatusChip`, `Tabs`, `Toggle`, `Cards`, `DataTable`, `Field`,
+  `NotesEditor`, ... in `packages/ui/src/kit`, styles in `@team6220/ui/kit.css`) before writing your own; `apps/dashboard`
+  uses them all. The frame (rail, menu panel, pins, search, keybinds), light/dark mode and fonts come with `AppLayout`.
 - The route is `/apps/<name>`, never under `/api/auth/*`, `/_api`, `/_wix`, and no service worker called `/sw.js`.
 
 ---
@@ -110,25 +112,44 @@ import "@team6220/scouting/scouting.css";
 
 Run `pnpm dev` and open <http://localhost:4321/apps/scouting>.
 
-## 3. Add the dashboard card
+## 3. Add it to the list of apps (rail, menu, All apps)
 
-Add one entry to **`apps/dashboard/src/apps.ts`**. A `"planned"` entry already exists for scouting (greyed out, no
-link): change it to
+Every app is one entry in **`packages/assets/data/apps.json`** (typed by `apps/dashboard/src/apps.ts`). Home, All apps,
+the frame's rail and menu panel, search, and the main site's Resources menu all read it. A `"planned"` entry may already
+exist for your app (it shows "Coming soon"): change it to
 
-```ts
+```json
 {
-  id: "scouting",
-  name: "Scouting",
-  description: "Match data from the stands, even with bad Wi-Fi.",
-  href: "/apps/scouting",
-  status: "live",
-  access: "team",
-},
+  "id": "scouting",
+  "name": "Scouting",
+  "description": "Match data from the stands, even with bad Wi-Fi.",
+  "href": "/apps/scouting",
+  "status": "live",
+  "access": "team",
+  "category": "Strategy",
+  "icon": "eye",
+  "sections": [
+    { "label": "Views", "items": [
+      { "name": "Matches", "icon": "list", "view": "" },
+      { "name": "Teams", "icon": "people", "view": "teams" }
+    ] }
+  ],
+  "ready": true
+}
 ```
 
-`access: "team"` shows the card only to approved members; `"public"` also shows it to signed-out visitors (for tools
-like GoldSim). `note` is an optional small line on the card. Live apps also appear automatically on `/resources` and in
-the Resources menu (`sites/main/data/apps.ts` filters this one list; you do not edit it).
+- `access`: `"team"` shows it to approved members; `"public"` also to signed-out visitors (GoldSim, WingIt);
+  `"web-admin"` only to Web Admins. `guests: true` also shows it to Guests. `note` is an optional small line on its card.
+- `category` is its section in the rail and All apps (Operations, Mechanical, Strategy, Fun, Admin). Apps never move
+  between sections; people reorder them inside one.
+- `icon` is a name from `packages/assets/scripts/icons.js` (add one there if you need it).
+- `sections` is the app's menu: each item opens `/apps/<id>/<view>` (`""` is the first page). Give every screen its own
+  page under `src/pages/apps/<id>/`. `1…0` jump to these screens in order.
+- `ready: true` turns on the menu panel. Leave it off until the screens in `sections` exist; the app then shows the rail
+  with no panel.
+
+Live apps also appear automatically on `/resources` and in the Resources menu (`sites/main/data/apps.ts` filters this
+one list; you do not edit it).
 
 ## 4. Decide who can use it (login and badges)
 
@@ -235,8 +256,8 @@ Add your app to the table in `apps/README.md` and, if people need to know someth
 
 - [ ] `pnpm check` prints 0 errors; `pnpm build` succeeds; tests pass (`pnpm -r --if-present test`)
 - [ ] The app opens at `/apps/scouting` while signed out, pending and approved, and shows the right screen for each
-- [ ] The dashboard shows the card to the right audience
-- [ ] Collections (if any) exist in Wix with **Site members** permissions; no secrets in the diff
+- [ ] All apps and the rail show it to the right audience, and its menu items open the right screens
+- [ ] Collections (if any) exist in Wix with **Admin** permissions behind a server action; no secrets in the diff
 - [ ] Badge names match Wix exactly; CODEOWNERS line added
 - [ ] Docs updated; a mentor or webmaster reviewed the pull request
 
@@ -252,7 +273,8 @@ GoldSim (Vite, npm workspaces) and WingIt (static HTML) came in this way. Detail
 2. Make it build with the right base path (`/apps/<name>/`) and teach `integrations/build-apps.mjs` to build it and copy
    it into `dist/apps/<name>/`. Remember: that integration runs on `pnpm build` only, not `pnpm dev`.
 3. If it has its own `npm ci`, also add the install step to `ci.yml`, `e2e.yml`, `wix-preview.yml` and `wix-release.yml` (GoldSim has one in each).
-4. Add its dashboard card with `href: "/apps/<name>/"`.
+4. Add its entry to `packages/assets/data/apps.json` with `href: "/apps/<name>/"`. It sits inside the frame because it
+   loads `/assets/shared/scripts/app-sidebar.js` (keep that file name).
 5. **Merge the pull request that adds the folder with "Create a merge commit"**, not squash or rebase, or the history
    is lost.
 

@@ -68,7 +68,9 @@ browser is only for looks.
 | `team` | `Team Member`, `Mentor`, `Booster`, `Lead` | Everyday work: tasks, parts, BOM lines |
 | `lead` | `Lead` | Planning: projects, milestones, templates, BOMs |
 | `approver` | `Mentor`, `Booster` | Signing BOM lines and buying |
-| `peopleAdmin` | `Lead`, `Mentor`, `Web Admin` | Changing anyone's subteams |
+| `peopleAdmin` | `Lead`, `Mentor`, `Web Admin` | Changing anyone's subteams; importing the student roster |
+| `business` | `Subteam: Operations`, `Lead`, `Mentor`, `Booster` | The Business app (sponsors, grants, emails), once it is built |
+| `signedIn` | anyone signed in, with or without badges (not Apollo) | Only their own account: profile, settings, finishing their profile |
 
 A person with several badges gets everything any of them allows. The rules are in one place, `rolesFor` in
 `packages/data/src/ops/roles.ts`; the server uses it for the real check and the apps use it for showing and hiding.
@@ -88,7 +90,20 @@ A person with several badges gets everything any of them allows. The rules are i
 | `saveRecord` | team | `collection` (`icarus_tasks`, `icarus_comments` or `production_parts`), `item` (`_id` to change one) | `item` |
 | `removeRecord` | team | `collection` (same three), `id` | |
 
-The last three (`records.ts`) are what the apps use for reads and simple writes: `lazyWixStore` in `ops/index.ts` sends
+### Your own account (`account.ts`)
+
+| Action | Who | Sends | Returns |
+| --- | --- | --- | --- |
+| `getAccount` | signedIn | | `profile` (first and last name, GitHub and Discord usernames; grade and student ID from the roster for students) and `prefs` |
+| `saveMyProfile` | signedIn | `profile` (any of `firstName`, `lastName`, `githubLogin`, `discordName`) | `profile`. A typed name replaces the Google name, here and on the roster |
+| `savePrefs` | signedIn | `prefs`: the frame's settings (layout, pins, hidden apps, order, keybinds), up to 20 KB | |
+| `finishProfile` | signedIn | `form`: `role`, `firstName`, `lastName`, and for students `studentId`, `discordName`, `subteams` | `approved`, `message`. A student whose ID and last name match an unclaimed `ops_roster` row is approved in Wix, gets `Team Member` and the chosen subteam badges, and the row is linked to them; anyone else waits for a person |
+| `importRoster` | peopleAdmin | `rows` (up to 1000): `studentId`, `firstName`, `lastName`, `grade` | `added`, `updated`. Matched by student ID; links to members are kept |
+
+The frame saves settings in the browser at once and sends `savePrefs` a moment later; Home loads them once per browser
+session, so they follow the account to every device.
+
+The last three of the first table (`records.ts`) are what the apps use for reads and simple writes: `lazyWixStore` in `ops/index.ts` sends
 every `store().list`, `save` and `remove` through them whenever the team server is connected. That is what lets the
 server say who may read or change what (see "Locking the collections" in Setup).
 
@@ -230,7 +245,7 @@ HMAC signature (the Wix secret `GITHUB_WEBHOOK_SECRET`). Without the secrets set
 Once, by someone with Wix admin and the team Google account.
 
 1. **Wix badges.** In Wix → Site Members → Badges, create (exact titles): `Mentor`, `Booster`, `Supervisor`, `Lead`, `Guest`,
-   and one per subteam: `Subteam: Design`, `Subteam: Manufacturing`, `Subteam: Programming`, `Subteam: Electrical`,
+   `Alumni`, and one per subteam: `Subteam: Design`, `Subteam: Manufacturing`, `Subteam: Programming`, `Subteam: Electrical`,
    `Subteam: Operations`. `Team Member` and `Web Admin` already exist.
 2. **Wix collections.** In Wix → CMS, create these with the listed permissions. The server writes with elevated
    permissions, so "Admin" write is enough for it (this is also what makes the badge checks real rules):
@@ -238,9 +253,10 @@ Once, by someone with Wix admin and the team Google account.
    | Collection | Read | Insert / update / remove | Fields |
    | --- | --- | --- | --- |
    | `ops_counters` | Site members | Admin | `key` (text), `next` (number), `since` (text: where GitHub sync stopped, one row per repository) |
-   | `ops_history` | Site members | Admin | `recordKind`, `recordId`, `actorId`, `actorName`, `action`, `summary`, `at` (text); `actorIsAgent` (boolean) |
+   | `ops_history` | Site members | Admin | `recordKind`, `recordId`, `actorId`, `actorName`, `action`, `summary`, `at`, `type` (text: what happened, for notifications, for example `person.approved`); `data` (object); `actorIsAgent` (boolean) |
    | `ops_projects` | Site members | Admin | `number` (number); `name`, `description`, `status`, `githubRepo`, `startDate`, `endDate` (text); `subteams` (tags) |
-   | `ops_people` | Site members | Admin | `memberId`, `name`, `username`, `githubLogin` (text); `subteams` (tags); `active` (boolean) |
+   | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole` (text); `subteams` (tags); `active` (boolean); `prefs` (object) |
+   | `ops_roster` | **Admin** | Admin | `studentId`, `firstName`, `lastName`, `grade`, `memberId` (text); `active` (boolean). Student IDs are private: never readable by members |
 
    BOM (same permissions for all four: read Site members, write Admin):
 

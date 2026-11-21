@@ -84,7 +84,7 @@ Apps never import the Wix SDK. They call functions from `@team6220/data`, the on
 is why the backend could change from "browser talks to Wix" to "browser talks to our `/api`" without rewriting any screen.
 
 ### Public versus team (**Rule**)
-Each app is marked public (shown to everyone) or team (signed-in members) in `apps/dashboard/src/apps.ts`, the single list of
+Each app is marked public (shown to everyone) or team (signed-in members) in `packages/assets/data/apps.json`, the single list of
 apps. Open-source tools such as GoldSim stay public. Anything that writes data or shows team-internal information needs a login,
 and admin-only actions need a badge. Hiding a button is only cosmetic: the **server** enforces every rule. Student ID numbers are
 never shown to viewers.
@@ -124,15 +124,17 @@ descriptions of HighTide's TideSim.
 | Topic | The short version | The page |
 | --- | --- | --- |
 | **Icons over words** | An icon with a tooltip and `aria-label` where the icon is widely understood; destructive actions are always a trash icon, confirmed if they cannot be undone | [UX rules, section 1](UX-Rules#1-icons-over-words) |
-| **Buttons, chips, tabs, toggles** | Chips are filters or statuses, never navigation; tabs switch content; a status chip is also the control that changes it | [UX rules, section 2](UX-Rules#2-buttons-inputs-and-chips) |
-| **Lists and tables** | Newest or most urgent first, grouped by something people recognize, same action icon in the same column | [UX rules, section 3](UX-Rules#3-lists-and-tables) |
+| **Buttons, chips, tabs, toggles** | Chips are filters or statuses, never navigation; tabs switch content; a status chip is also the control that changes it, and every changeable status uses the one shared chip | [UX rules, section 2](UX-Rules#2-buttons-inputs-and-chips) |
+| **Lists and tables** | Newest or most urgent first, grouped by something people recognize, same action icon in the same column; every table has the standard sort and group-by menus, or drag to reorder | [UX rules, section 3](UX-Rules#3-lists-and-tables) |
+| **Keybinds** | `S` pins, `Ctrl+K` search, `` ` `` panel, `Shift+F` full screen, `Shift+1…0` apps by rail position, `1…0` screens; arrows off by default; all changeable in Account → Keybinds | [UX rules, section 7](UX-Rules#7-keybinds) |
+| **The frame** | One rail, panel, pins and account menu for every app; settings follow the account to every device | [UX rules, section 7a](UX-Rules#7a-the-frame-rail-panel-pins-and-settings) |
 | **How apps work together** | One source of truth: a task, part, order or person is stored once and shown in several apps; show the other app's state, don't copy it | [UX rules, section 9](UX-Rules#9-how-apps-work-together) |
 | **Colours that carry meaning** | Gold is reserved for tasks outside a project; status colours (grey, blue, green, red) are used for nothing else | [UX rules, section 10](UX-Rules#10-projects-tasks-and-colours-that-carry-meaning) |
 | **Feedback, errors, undo** | Say why an action is disabled; never fail silently | [UX rules, section 13](UX-Rules#13-feedback-errors-and-undo) |
 | **Before a screen ships** | A checklist | [UX rules](UX-Rules#checklist-before-a-screen-ships) |
 | **Brand colours** | Primary Gold `#ffa300` almost everywhere; one place to change them: the `--brand-*` variables in `packages/ui/src/tokens.css` | [Branding](Branding#rules-decided-so-far) |
 | **Fonts** | Karnivore (KarnivoreGold) for titles, always all uppercase or all lowercase; Jura for body text. Write 6220, never 622o | [Branding](Branding#rules-decided-so-far) |
-| **Light and dark** | One light/dark button in the shared sidebar, dark by default, saved as `team6220.theme` | [Branding](Branding#rules-decided-so-far) |
+| **Light and dark** | One light/dark choice in the frame's account menu, dark by default, saved as `team6220.theme` | [Branding](Branding#rules-decided-so-far) |
 | **Page furniture and icons** | `packages/ui/src/app.css` classes (`t-page`, `t-header`, ...) and the team icon set; `apps/template` shows one of each | [Branding](Branding#rules-decided-so-far) |
 
 If a rule and a screen disagree, fix the screen, or change the rule in the same pull request so the next person sees why.
@@ -141,7 +143,7 @@ If a rule and a screen disagree, fix the screen, or change the rule in the same 
 
 1. Is this something people will use many times a season? (If not, it may belong in Drive; see
    [Information management and continuity](Information-Management-and-Continuity#where-things-live).)
-2. Copy `apps/template`, add one entry to `apps/dashboard/src/apps.ts` ([Add an app](Add-an-App)).
+2. Copy `apps/template`, add one entry to `packages/assets/data/apps.json` ([Add an app](Add-an-App)).
 3. Decide who can use it: public, or which badges. Put the rule in one place (`rolesFor`) and enforce it on the server.
 4. Put its data in collections with your app prefix, **Admin** read and write, reached through `/api`
    ([Operations Server](Operations-Server) shows how).

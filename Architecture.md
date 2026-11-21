@@ -70,7 +70,7 @@ sites/main/             The public website: content, styles, scripts, media. Not
   styles/site.css       All public-site styling and its color/font variables
   media/                Images and videos for the public site -> served at /assets/main/...
 apps/
-  dashboard/            /apps: sign-in + a card per app. Also THE list of apps (src/apps.ts)
+  dashboard/            /apps: Home, All apps, Account and settings, sign-in and "finish your profile"
   attendance/ inventory/ icarus/ bom/ production/   The team apps
   site/                 The Site Manager app (Web Admins edit content with forms)
   template/             A small working app to copy when you build a new one (open /apps/template in pnpm dev)
@@ -79,8 +79,12 @@ packages/
   data/                 Wix + Apps Script access, login, badges, the ops and inventory services, and tests
   content/              The site's editable content files and their validator
   cut-engine/           Works out where to cut parts from stock (Production's Cut planner and optimizer)
-  ui/                   Shared design tokens (tokens.css) for the apps
-  assets/               Shared logos, fonts, favicon (published at /assets/shared/ and the site root)
+  ui/                   Shared design tokens (tokens.css), the React kit every app builds screens from (src/kit:
+                        tables, status chips, cards, forms, notes) and frame.ts (talks to the frame from React)
+  assets/               Shared logos, fonts, favicon (published at /assets/shared/ and the site root), plus:
+    data/apps.json      THE list of apps: sections, icons, each app's menu. Home, the frame and Resources read it
+    scripts/app-sidebar.js  The frame around every app: rail, menu panel, pins, search, keybinds, account menu,
+                        phone layout (plain JavaScript, so GoldSim and WingIt get it too)
 backend/apps-script/    Source of the Google Apps Script projects (attendance, attendance-api, inventory, ops-timer)
 integrations/           Astro build helpers: sync-media.mjs, build-apps.mjs, site-api.mjs
 e2e/                    The end-to-end tests (Playwright)
@@ -146,13 +150,13 @@ sequenceDiagram
 | App | Data lives in | How it is reached |
 | --- | --- | --- |
 | Public pages | In the repo (`sites/main/data`, `sections/`, `config/`) | Rendered by the site |
-| Dashboard | Wix Members (who you are, your badges) | `/api/ops` `whoAmI` |
+| Home, Account | Wix Members (who you are, your badges); `ops_people` (profile, settings that follow you); `ops_roster` (students) | `/api/ops` `whoAmI`, `getAccount`, `saveMyProfile`, `savePrefs`, `finishProfile` |
 | Attendance | A Google Sheet (tabs `Data`, `MemberLookup`) | The `attendance-api` Apps Script, which checks the member's Wix token and badges |
 | Inventory | Wix CMS collections `inventory_*` | Reads straight from Wix by any signed-in member; **all changes** through `/api/inventory` |
 | Icarus (tasks, Gantt) | `icarus_*` collections | `/api/ops` |
 | BOM | `bom_*` collections | `/api/ops` |
 | Production | `production_parts` and related | `/api/ops` |
-| People, counters, history | `ops_people`, `ops_counters`, `ops_history`, `ops_projects` | `/api/ops` |
+| People, counters, history | `ops_people`, `ops_roster`, `ops_counters`, `ops_history`, `ops_projects` | `/api/ops` |
 | GoldSim, WingIt | The visitor's browser only | Static files |
 | Scouting, Pit display | Planned | Not built |
 
@@ -172,8 +176,8 @@ The repo and every byte sent to a browser are public, so locks have to be on the
 
 ## Why it is organized this way
 
-- **One list per fact.** The apps list is `apps/dashboard/src/apps.ts`; the dashboard, the Resources page and the
-  Resources menu all read it. Menu: `sites/main/data/nav.ts`. Robots: `sites/main/data/robots.ts`.
+- **One list per fact.** The apps list is `packages/assets/data/apps.json` (typed in `apps/dashboard/src/apps.ts`);
+  Home, the frame, the Resources page and the Resources menu all read it. Menu: `sites/main/data/nav.ts`. Robots: `sites/main/data/robots.ts`.
 - **Each app owns its folder** so a CODEOWNERS line per app can route reviews.
 - **`packages/data` is the only Wix/Apps Script code**, so swapping a backend never touches UIs.
 - **Media sits next to what uses it** (`sites/main/media`, `apps/<name>/media`) or in `packages/assets` when shared.

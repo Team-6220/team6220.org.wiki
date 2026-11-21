@@ -35,15 +35,21 @@ tab of the Member List until you approve them.
 
 **Giving a new person access:**
 
-1. They go to `/apps` on the site, press **Sign in**, and choose Google. This creates their member record.
+1. They go to `/apps` on the site, press **Sign in**, and choose Google. This creates their member record, and `/apps`
+   asks them to **finish their profile**. A student whose student ID and last name match the team roster is approved,
+   given `Team Member` and their subteam badges straight away, and nothing below is needed. (A Lead, Mentor or Web Admin
+   imports the roster once a year with the `importRoster` action; see [Operations Server](Operations-Server#your-own-account-accountts).)
+   Everyone else (supervisors, mentors, boosters, alumni, students not on the roster) continues below.
 2. In the Wix dashboard open **Customers & Leads → Contacts → Site Members**. Find them (by name or Google email).
 3. Open the person, find **Badges → Assign Badge**, and give them the badge(s) for their role, usually **`Team Member`**
    ([Badges](#badges)). A badge takes effect immediately.
 4. Ask them to reload `/apps`. The Attendance API caches a member's check for up to 5 minutes, so an Attendance change
    may take that long.
 
-**Removing someone:** remove their badges (the **×** next to each badge on the person's panel), or block/remove the
-member. Their access to the apps ends at once; the Attendance API notices within about 5 minutes.
+**When someone leaves: make them alumni, don't remove them.** Replace their `Team Member` (and `Lead`, subteam and admin)
+badges with **`Alumni`**. Their name stays on old tasks, orders and history, and they can be reached later. Their access
+to the apps ends at once; the Attendance API notices within about 5 minutes. Block or remove a member only for someone
+who should never have had an account (a stranger, spam).
 
 ## Badges
 
@@ -60,7 +66,8 @@ The titles must match **exactly**, because code compares text:
 | `Booster` | `BADGES.booster` | Booster club members who order for the team | Operations apps: the same BOM rights as Mentor |
 | `Supervisor` | `BADGES.supervisor` | Adults who only need to look | Operations apps: view only |
 | `Lead` | `BADGES.lead` | Subteam leads and captains | Operations apps: planning (projects, milestones, templates, BOMs) |
-| `Subteam: Design`, `Subteam: Manufacturing`, `Subteam: Programming`, `Subteam: Electrical`, `Subteam: Operations` | (found by the `Subteam: ` prefix) | Members of that subteam | No extra rights. Members pick their own in Icarus; the ops API is the only code that assigns them |
+| `Alumni` | `BADGES.alumni` | Graduated members (they are never removed) | Nothing by itself; keeps their name on old records |
+| `Subteam: Design`, `Subteam: Manufacturing`, `Subteam: Programming`, `Subteam: Electrical`, `Subteam: Operations` | (found by the `Subteam: ` prefix) | Members of that subteam | `Subteam: Operations` also opens the Business app (with Leads, Mentors and Boosters). Members pick their own in Account; the ops API is the only code that assigns them |
 
 (An `Inventory Manager` badge was created and later dropped: every Team Member can edit inventory, a team decision from
 Nov 2026. You can delete it from Wix if it is still there.)
@@ -195,8 +202,8 @@ season, not in Wix.
 Do this after the season ends and again before kickoff. Items from the plan are marked (plan); the rest are sensible
 checks.
 
-1. **Members** (plan): in the Member List, remove or block graduated members; give this year's new students `Team Member`
-   (signup is open, so they appear on their own once they sign in). Remove old leads' `Attendance Admin` / `Web Admin` /
+1. **Members** (plan): in the Member List, give graduated members `Alumni` in place of `Team Member` (don't remove them);
+   import this year's roster so new students are approved when they finish their profile. Remove old leads' `Attendance Admin` / `Web Admin` /
    `Lead` badges and give them to the new leads. Check the **Pending** tab is empty.
 2. **Admin accounts**: confirm someone current can log in to all three shared accounts and has the 2FA recovery codes.
    Rotate passwords if a former student knew them. Confirm GitHub org owners and the `webmasters` team are current.

@@ -48,7 +48,8 @@ The goal is that no knowledge or control is lost when a student graduates.
 
 ## Continuity: what to do each season
 
-1. **Remove graduated members and clean up badges**, and give this year's new students theirs
+1. **Make graduated members alumni** (swap `Team Member` for `Alumni`; never remove them), clean up badges, and import this
+   year's roster so new students are approved when they sign in
    ([Wix setup and maintenance](Wix-Setup-and-Maintenance#what-to-do-each-season)).
 2. **Check the shared accounts**: someone current can sign in to each, and has the 2FA recovery codes. Rotate passwords if a
    former student knew them.

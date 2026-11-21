@@ -18,6 +18,7 @@ If a rule here and a screen disagree, fix the screen, or change the rule in the 
 - **Chips are filters or statuses, not navigation.** A row of chips is one choice (or a multi-choice) over the list below it: "All subteams / My subteam / Hide done". Do not use chips for page tabs; use tabs.
 - **Tabs switch the content of a page** (Open / Closed, Edit / Review / Order). Selecting one never changes data.
 - A status chip is also a control: clicking it opens the allowed next statuses. Do not make the user find a separate "change status" screen.
+- **Every status you can change uses one shared chip**: a pill-shaped dropdown in the status's colour that recolours when you pick another status (the Sponsor tracker's design, `StatusChip` in `@team6220/ui`). This applies everywhere, including Icarus tasks, the Production tracker, Requests, and the Print queue. Statuses you cannot change (for example GoldSim's rules) stay plain pills.
 - A **toggle** (checkbox switch) turns a view option on or off and never saves anything: "Show subtasks", "Show owners", "Just my tasks". Put it next to the filters it affects. Remember the choice per person when it is a preference.
 - A task that is done is marked with an explicit "Mark done" icon button with a "Mark done" label in the table header. A bare checkbox is not clear enough.
 - A required field that is not filled in disables the action it blocks and says why, instead of failing after the click.
@@ -27,6 +28,8 @@ If a rule here and a screen disagree, fix the screen, or change the rule in the 
 
 - Newest or most urgent first. Group by something people recognize (day, project, subteam), with a small heading and a count: "Season tasks · 6".
 - Column headers show sort and filter arrows; clicking one opens a small menu (Sort A to Z, Group by …).
+- **Every table gets the standard header menus** (`DataTable` in `@team6220/ui`): sort on every column, plus "Group by" only on columns whose values come from a set (a dropdown or choose-one column). Leaving these out needs a good reason, written in the screen's notes.
+- A table with no sorting (like the BOM order page or the Print queue) should normally let you **drag rows** to set the order, with up and down arrows as the keyboard and phone way.
 - Rows that can be done show the same icon button in the same last column in every table.
 - Empty groups are hidden when a filter would leave them with nothing ("Just my tasks" hides a project you have no tasks in).
 - Sub-items (subtasks, sub-items in a packing list) are drawn with tree lines: a vertical line down the left and a short horizontal line into the name, stopping at the middle of the last child. Do not use arrows or plain indentation alone.
@@ -44,7 +47,7 @@ If a rule here and a screen disagree, fix the screen, or change the rule in the 
 
 ## 5. Drag behavior
 
-- Anything with an order or a date can be dragged: Kanban cards between columns (changes status), Gantt bars (move) and their ends (resize), table rows (reorder when order matters).
+- Anything with an order or a date can be dragged: Kanban cards between columns (changes status), Gantt bars (move) and their ends (resize), table rows (reorder when order matters, with up and down arrows as the keyboard and phone way), apps and sections in All apps.
 - Dragging is never the only way. Every drag has a keyboard or form equivalent (a status chip, a date field).
 - Drag **select** is for tables you can copy from: dragging across rows or cells selects them, then Ctrl/Cmd+C copies and Ctrl/Cmd+V pastes (BOM order rows, spreadsheets-style tables).
 - Show where the item will land while dragging, and a grab handle (⋮⋮) when the whole card is not draggable.
@@ -62,17 +65,29 @@ If a rule here and a screen disagree, fix the screen, or change the rule in the 
 
 - Keybinds are for fast repeat actions, never the only way in. Show a keybind in the tooltip where that makes sense (for example the New task button shows `T`). Not every keybind has something to hang a tooltip on; all of them are listed in Account → Keybinds.
 - Plain letters work only when no field has focus. Inside a field, letters type.
-- Defaults:
+- Defaults (they are the frame's, in `packages/assets/scripts/app-sidebar.js`):
+  - `S` opens the pins menu under the mouse pointer: a compact list with a small pencil (Edit pins) in its top-right corner. Clicking the pin icon opens it next to the icon. With it open, `1…0` open that pin.
+  - `Esc` closes the top-most pop-up, then clears the selection.
+  - `Ctrl+K` (Cmd+K) opens search, from anywhere.
   - `T` new task, `P` new project (anywhere in the apps).
-  - `S` opens the pins menu; with it open, `1…9` open that pin.
-  - `Tab` hides or shows the menu panel (the sidebar). `F` hides or shows the app rail. `Ctrl+F` goes full screen anywhere.
-  - `Ctrl+K` opens search.
+  - `` ` `` hides or shows the menu panel; `` Shift+` `` hides or shows the app rail.
+  - `Shift+F` goes full screen anywhere (hides the rail and the panel). `Ctrl+F` stays the browser's Find.
   - `Ctrl+Z` undoes the last change (`Ctrl+Shift+Z` or `Ctrl+Y` redoes it). See section 13.
-  - `Shift+1…9` jump to an app in rail order (`Shift+1` is Home). `Shift`+arrows move to the next or previous app.
-  - `1…9` jump to that sidebar screen inside the current app, unless the pins menu is open. Arrow keys move between sidebar screens.
-  - Esc closes the top-most pop-up, then clears the selection.
-- Keybinds are configurable in Account → Keybinds (the word is "keybinds", not "hotkeys"). To change one, click it, then press the new key. Conflicts are shown right there. Each app lists its own keybinds (GoldSim included).
+  - `Shift+1…0` jump to the app in that **position** in the rail (App 1 is Home), not to a named app: reordering apps moves the keys with the positions.
+  - `1…0` jump to sidebar screen 1 to 10 of the open app; each position is its own keybind. With the pins menu open, numbers open pins instead.
+  - A number past the last app or screen goes to the last one.
+  - Arrow-key navigation (Shift+arrows between apps, arrows between screens) is **off by default**, so arrow keys scroll; a checkbox in Account → Keybinds turns it on.
+  - New pins get the next free key, `1` to `0`. Pins after the tenth get no key by default, but one can be given in Account → Keybinds.
+- Keybinds are configurable in Account → Keybinds (the word is "keybinds", not "hotkeys"). To change one, click it, then press the new key. Conflicts are shown right there in red. Each app lists its own keybinds; GoldSim is one section with Driving a robot, Match and replay, and Robot editor as subsections.
 - Do not claim a key that browsers or the OS use (Ctrl+T, Ctrl+W, Ctrl+R, F5, F11).
+
+## 7a. The frame: rail, panel, pins and settings
+
+- Every app sits inside the same frame: the **rail** of apps on the left, the **menu panel** with the open app's screens, and the account button at the bottom of the rail. Layouts: rail (default), split list, top bar, and the phone layout (header, bottom bar of the first screens, and More).
+- The rail and All apps follow one order: sections (Operations, Mechanical: Design/Manufacturing, Strategy, Fun, Admin) and apps inside them. People reorder and hide apps in All apps; apps never move between sections.
+- **Pins** are links a person keeps: the team's resource links, their own links, and pinned app screens (right-click a panel item → Add to pins).
+- Layout, pins, hidden apps, order and keybinds are **settings that follow the account**: they are saved in the browser straight away and on the team server a moment later, so they appear on every device.
+- An app that has not been rebuilt for the frame yet shows the rail with no panel. Planned apps show "Coming soon" and open nothing.
 
 ## 8. Mentions and linking between things
 
@@ -129,6 +144,7 @@ If a rule here and a screen disagree, fix the screen, or change the rule in the 
 
 - Every screen has a phone layout designed from the start, not squeezed from desktop. The prototype keeps both side by side.
 - Tap targets are at least 40px. Hover-only actions must also be reachable by tap.
+- Drag has a phone way too: up and down arrows (for example to move a section in All apps).
 - Show the most-used action as a floating or top button; move the rest into a menu.
 - Where a letter picker or short label is clearer than a long list (cut lengths A, B, C…), use it on desktop too so both match.
 
@@ -144,6 +160,7 @@ If a rule here and a screen disagree, fix the screen, or change the rule in the 
 - [ ] Icons for common actions, with tooltips and `aria-label`.
 - [ ] Chips are filters; tabs are for pages.
 - [ ] Keyboard path for every drag and every right-click action.
+- [ ] Tables use `DataTable` (sort, group by on set columns) or drag to reorder; changeable statuses use `StatusChip`.
 - [ ] Phone layout works without horizontal scroll.
 - [ ] Ids are coloured, linked and shown with names.
 - [ ] Empty states and hidden-when-empty groups are handled.

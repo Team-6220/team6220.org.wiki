@@ -61,7 +61,7 @@ docs/operations/         these plans
 ```
 
 Each app follows [Add an App](Add-an-App): its own `package.json`, a page under `src/pages/apps/<name>/`, a
-card in `apps/dashboard/src/apps.ts`, a CODEOWNERS line, a GitHub label (`APP: ICARUS`, `APP: PRODUCTION TRACKER`
+entry in `packages/assets/data/apps.json`, a CODEOWNERS line, a GitHub label (`APP: ICARUS`, `APP: PRODUCTION TRACKER`
 already exists, `APP: BOM`), and `?demo=` modes backed by `mock.ts`.
 
 ## Rules for keeping the apps connected but separate
