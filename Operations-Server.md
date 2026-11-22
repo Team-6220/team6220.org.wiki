@@ -72,7 +72,9 @@ browser is only for looks.
 | `business` | `Subteam: Operations`, `Lead`, `Mentor`, `Booster` | The Business app (sponsors, grants, emails), once it is built |
 | `scheduler` | `Lead`, `Mentor`, `Booster` | Changing the Calendar: events, breaks, Meeting schedule, one day's meeting |
 | `signedIn` | anyone signed in, with or without badges (not Apollo) | Only their own account: profile, picture, settings, finishing their profile, deleting their account |
-| `anyone` | everyone, signed in or not (no session needed) | Only the public calendar (`publicCalendar`). The server doesn't look at who is asking |
+| `anyone` | everyone, signed in or not (no session needed) | The public calendar (`publicCalendar`) and the kiosk's sign-in actions, which check the kiosk's own token instead. The server doesn't look at who is asking |
+| `attendance` | `Team Member`, `Mentor`, `Booster`, `Lead`, or `Attendance Admin` | Seeing Attendance: who is here, your hours, past meetings, stats |
+| `attendanceAdmin` | `Attendance Admin` | Opening the kiosk, importing the old Sheet, copying a month's sign-ins with student IDs |
 
 A person with several badges gets everything any of them allows. The rules are in one place, `rolesFor` in
 `packages/data/src/ops/roles.ts`; the server uses it for the real check and the apps use it for showing and hiding.
@@ -195,6 +197,26 @@ What each change does is worked out in `packages/data/src/calendar/plan.ts`, whi
 | `saveSupervisor` | scheduler | `memberId`, `supervisor`: `{ status, steps, approvedMonth }` | `supervisor`. Approving gives the Supervisor badge, approves a pending account, and moves the old sheet's shifts with their name onto it |
 | `mySupervisorRow` | signedIn | | `supervisor` (or null) |
 | `askToSupervise` | signedIn | | `supervisor`. Starts the paperwork and tells the leads, mentors and boosters |
+
+### Attendance actions (`attendance.ts`)
+
+The maths is in `packages/data/src/attendance/stats.ts`, which the demo backend uses too. See [Operations Attendance](Operations-Attendance).
+
+| Action | Who | Sends | Returns |
+| --- | --- | --- | --- |
+| `attDay` | attendance | `date`? (default today) | `day`: who is here and who is absent (names, times, hours, absences; never student IDs), `kioskOpen` |
+| `attMine` | attendance | | `mine`: your sign-ins, hours and attendance (from your account's roster row) |
+| `attPast` | attendance | | `meetings`: past meetings, newest first, with who missed each |
+| `attStats` | attendance | | `stats`: the season's numbers and chart |
+| `attCopyMonth` | attendanceAdmin | `month` (`2026-11`) | `rows`: `{ date, firstName, lastName, studentId }` |
+| `attImport` | attendanceAdmin | `rows`: `{ studentId, date, time }` (up to 500) | `added`, `skipped`, `unknown` |
+| `attOpenKiosk` | attendanceAdmin | | `kioskToken`, `expiresAt`. Only a hash is kept |
+| `attCloseKiosk` | anyone with the token | `kioskToken` | |
+| `attKioskSignIn` | anyone with the token | `kioskToken`, `studentId`, `mode` (`in` or `out`) | `result`: `status`, `name`, `message` |
+| `attKioskRegister` | anyone with the token | `kioskToken`, `studentId`, `firstName`, `lastName` | `result`. Adds the ID to the roster (if allowed), then signs them in |
+| `attKioskToday` | anyone with the token | `kioskToken` | `rows`: who signed in today (names and times) |
+
+A closed, expired or made-up kiosk token answers `kiosk-closed`.
 
 ### Icarus actions (`icarus.ts`)
 
@@ -326,6 +348,7 @@ Once, by someone with Wix admin and the team Google account.
    | `ops_notifications` | **Admin** | Admin | `recipientId`, `kind`, `title`, `text`, `url`, `recordKind`, `recordId`, `createdAt`, `readAt`, `dedupeKey`, `expiresAt`, `discord`, `discordError`, `sentAt`, `push` (text); `discordTries` (number) |
    | `ops_link_codes` | **Admin** | Admin | `memberId`, `kind`, `hash`, `expiresAt` (text) |
    | `cal_events`, `cal_shifts` | **Admin** | Admin | See [Operations Calendar](Operations-Calendar#data). Members read them through `listRecords` |
+   | `att_signins`, `att_kiosks`, `att_settings` | **Admin** | Admin | See [Operations Attendance](Operations-Attendance#data). Only the server reads or writes them |
 
    BOM (same permissions for all four: read Site members, write Admin):
 

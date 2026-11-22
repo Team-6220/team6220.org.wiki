@@ -18,6 +18,7 @@
 | [Operations Production](Operations-Production) | Production app (`/apps/production`): parts request, print queue, tracker, cut planner and optimizer |
 | [Operations BOM](Operations-BOM) | BOM app (`/apps/bom`): orders, mentor approval, receiving into Inventory |
 | [Operations Calendar](Operations-Calendar) | Calendar (`/apps/calendar`): meetings, supervision shifts, competitions, breaks |
+| [Operations Attendance](Operations-Attendance) | Attendance (`/apps/attendance`): the sign-in kiosk, who is here, hours, past meetings, stats |
 | [Operations Architecture](Operations-Architecture) | Shared design: folders, data collections, the operations server, roles, the API for Apollo |
 | [Operations Setup](Operations-Setup) | What a person has to do in Wix and Google before the apps use real data |
 

@@ -29,6 +29,7 @@
 - [Icarus](Operations-Icarus)
 - [BOM](Operations-BOM)
 - [Calendar](Operations-Calendar)
+- [Attendance](Operations-Attendance)
 - [Production](Operations-Production)
 
 **The team**
