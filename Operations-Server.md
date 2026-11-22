@@ -72,6 +72,7 @@ browser is only for looks.
 | `business` | `Subteam: Operations`, `Lead`, `Mentor`, `Booster` | The Business app (sponsors, grants, emails), once it is built |
 | `scheduler` | `Lead`, `Mentor`, `Booster` | Changing the Calendar: events, breaks, Meeting schedule, one day's meeting |
 | `signedIn` | anyone signed in, with or without badges (not Apollo) | Only their own account: profile, picture, settings, finishing their profile, deleting their account |
+| `anyone` | everyone, signed in or not (no session needed) | Only the public calendar (`publicCalendar`). The server doesn't look at who is asking |
 
 A person with several badges gets everything any of them allows. The rules are in one place, `rolesFor` in
 `packages/data/src/ops/roles.ts`; the server uses it for the real check and the apps use it for showing and hiding.
@@ -188,6 +189,7 @@ What each change does is worked out in `packages/data/src/calendar/plan.ts`, whi
 | `removeCalEvent` | scheduler | `id` | Cancels the event and its shifts |
 | `saveSchedule` | scheduler | `parts`, `breaks`: every season part and Meeting schedule break as they should be now (ones left out are removed) | `added`, `moved`, `removed`: the meetings made, changed or removed from tomorrow on |
 | `assignMeetings` | lead | `changes`: `{ id, subteams, mandatory }` (up to 200) | `saved` |
+| `publicCalendar` | **anyone**, signed in or not | | `events`: the public ones only, without notes or subteams |
 | `signUpShift` | viewer (an approved supervisor; with `memberId` for someone else: scheduler) | `shiftId`, `memberId`? | `shift` |
 | `withdrawShift` | viewer (your own shift; anyone's: scheduler) | `shiftId` | `shift`. Leads, mentors, boosters and approved supervisors are told the shift is open |
 | `saveSupervisor` | scheduler | `memberId`, `supervisor`: `{ status, steps, approvedMonth }` | `supervisor`. Approving gives the Supervisor badge, approves a pending account, and moves the old sheet's shifts with their name onto it |
@@ -298,6 +300,7 @@ Wix hosting has no scheduler, and a request may only make 20 calls, so long jobs
 | `POST /api/ops-timer` `{ "job": "refreshEvents" }` | The same clock, once a day | Refreshes saved events' dates from The Blue Alliance |
 | `POST /api/ops-timer` `{ "job": "sendDeliveries" }` | The same clock, every 5 minutes | Sends Discord notifications that are waiting, retries failed ones, and sends each person's quiet-hours messages as one when their quiet hours end |
 | `POST /api/ops-timer` `{ "job": "runReminders" }` | The same clock, every 15 minutes | Tasks due tomorrow or overdue, BOM lines waiting for a signature (one summary a day per mentor or booster), orders past their expected arrival. Each has a dedupe key, so nothing is sent twice |
+| `GET /api/calendar.ics` | Google Calendar and Apple Calendar (and anyone with the address) | The public calendar as an .ics feed: public meetings, competitions, events and breaks, with no notes, shifts or supervisors. No sign-in; cached for 15 minutes. Month → Export calendar links to it |
 | `POST /api/github-hook` | GitHub, when an issue changes | Brings that repository's change into Icarus at once |
 
 The timer sends the header `x-timer-secret` (the Wix secret `OPS_TIMER_SECRET`); the webhook is checked with GitHub's

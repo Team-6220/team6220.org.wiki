@@ -1,10 +1,10 @@
 # Calendar (`/apps/calendar`)
 
-> **Built in parts (Nov 2026).** Part 1, the Calendar core ([#306](https://github.com/Team-6220/team6220.org/pull/306)),
-> part 2, scheduling for leads ([#307](https://github.com/Team-6220/team6220.org/pull/307)), and part 3, supervision
-> ([#309](https://github.com/Team-6220/team6220.org/pull/309)), are live. Part 4 (Comps & More, .ics export, public view,
-> Home cards) is next. The screens follow the prototype (Claude Design canvas, Calendar
-> screens). Part of the [Team Operations plan](Operations-Overview).
+> **Built in four parts (Nov 2026), all live.** Part 1, the Calendar core ([#306](https://github.com/Team-6220/team6220.org/pull/306)),
+> part 2, scheduling for leads ([#307](https://github.com/Team-6220/team6220.org/pull/307)), part 3, supervision
+> ([#309](https://github.com/Team-6220/team6220.org/pull/309)), and part 4, Comps & More, .ics export, the public
+> calendar and Home cards ([#311](https://github.com/Team-6220/team6220.org/pull/311)). The screens follow the prototype
+> (Claude Design canvas, Calendar screens). Part of the [Team Operations plan](Operations-Overview).
 
 The Calendar replaces the **FRC Meeting Schedule** Google Sheet (one tab per month, with parents typing their names
 under each shift). It shows team meetings and their supervision shifts, competitions, other team events, and breaks.
@@ -14,8 +14,7 @@ under each shift). It shows team meetings and their supervision shifts, competit
 | Who | Sees |
 | --- | --- |
 | Members, leads, mentors, boosters, supervisors | Every screen. Supervision shifts and supervisors' names are never public |
-| Alumni | Can open the Calendar (`"alumni": true` in `apps.json`) |
-| Signed out | A sign-in prompt. The public calendar comes in part 4 |
+| Alumni, guests, people waiting for approval, signed out | The **public calendar** (below). Alumni have no team view of their own yet |
 
 Meetings can be for some subteams only (#291). They show on those members' calendars. Everyone else sees them only
 with **Show other subteams' meetings** on, and then dimmed. Leads, and people with no subteam (mentors, boosters,
@@ -28,7 +27,35 @@ supervisors), see every meeting.
 | Month | `/apps/calendar?month=2026-11` | The month grid. Each day has its meeting time, then its shift chips (gold dashed = open, white = yours). Competitions and events show as blue blocks, and breaks as a grey bar across the days they cover. Toggles: **Show shifts**; **Show tasks** (your Icarus tasks with due dates, members only); **Show other subteams' meetings**. The toggles are remembered in the browser |
 | Year | `/apps/calendar/year` | The school year (August to July) as 12 small months |
 | Coming up | `/apps/calendar/agenda` | The next two weeks as a list |
-| Meeting or event | `/apps/calendar/event?id=...` | One meeting with its supervision shifts, or a competition, event or break |
+| Comps & More | `/apps/calendar/comps` | Competitions and other events (everything but meetings and breaks): upcoming first, soonest first, with a days-to-go pill on the next one, then the ones that are done |
+| Meeting or event | `/apps/calendar/event?id=...` | One meeting with its supervision shifts, or a competition, event or break. A competition shows its venue, dates, set-up and times, with **Open on TBA** and **Open on FIRST** when Icarus has the matching event (same start and end dates, so it has the official code), and **Look up on TBA** otherwise. Team count, address, map and a day-by-day plan are not kept yet |
+
+### Export
+
+| Where | What it does |
+| --- | --- |
+| Month → **Export calendar ▾** | Google Calendar **Add & sync** and Apple Calendar **Subscribe** (both use the feed below), and **Download .ics file** for the current month or the rest of the season |
+| A meeting, a competition, or a row on My shifts → **Export ▾** | **Export just this day**: Google Calendar (the event, filled in), Apple Calendar and a .ics download. My shifts exports the shift's own time, as "Supervise Team meeting 12:00–2:00" |
+
+Every exported event says "The schedule is subject to change." Times are team time (America/Los_Angeles), and the file
+carries the zone's rules. Something over several days (a competition) is exported as all-day days with its daily times in
+the description; a competition's set-up day is its own all-day item. The .ics download has everything you can see
+(including team-only meetings); the **feed** is only the public calendar, because Google and Apple fetch it without
+signing in. Code: `packages/data/src/calendar/ics.ts` (shared with the server) and `apps/calendar/src/Export.tsx`.
+
+### The public calendar
+
+Month, Year, Coming up, Comps & More and a meeting or competition open for anyone, signed in or not, with a note at the
+top ("This is what anyone sees…"). They show only events marked `public` (meetings, competitions, events and breaks),
+with no notes, no subteams, no season parts and never shifts or supervisors. Nothing else opens (the other screens say
+to sign in). The server action `publicCalendar` (who `anyone`) returns them, and `GET /api/calendar.ics` serves the same
+events as a feed (cached 15 minutes). `packages/data/src/calendar/public.ts` decides what is left out, for both.
+
+### Home
+
+Calendar's part of Home: a card for today's meeting (its time, place and supervisors), a "Needs you" row for approved
+supervisors when shifts in the next two weeks have no supervisor, and **Your supervision this season** (shifts and hours
+since August against the 20-hour goal, `SUPERVISION_GOAL_HOURS`). "Signed in so far" comes with Attendance.
 
 ### Changing the calendar (leads, mentors, boosters)
 
@@ -105,4 +132,4 @@ name). Decisions made for it:
 
 ## Still to come
 
-- **Part 4:** Comps & More, .ics export (also on My shifts), the public calendar, and Home cards.
+- Competition pages from The Blue Alliance and FIRST (team count, address, map, day-by-day plan) and a team view for alumni.
