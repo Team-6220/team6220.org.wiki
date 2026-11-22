@@ -188,6 +188,11 @@ What each change does is worked out in `packages/data/src/calendar/plan.ts`, whi
 | `removeCalEvent` | scheduler | `id` | Cancels the event and its shifts |
 | `saveSchedule` | scheduler | `parts`, `breaks`: every season part and Meeting schedule break as they should be now (ones left out are removed) | `added`, `moved`, `removed`: the meetings made, changed or removed from tomorrow on |
 | `assignMeetings` | lead | `changes`: `{ id, subteams, mandatory }` (up to 200) | `saved` |
+| `signUpShift` | viewer (an approved supervisor; with `memberId` for someone else: scheduler) | `shiftId`, `memberId`? | `shift` |
+| `withdrawShift` | viewer (your own shift; anyone's: scheduler) | `shiftId` | `shift`. Leads, mentors, boosters and approved supervisors are told the shift is open |
+| `saveSupervisor` | scheduler | `memberId`, `supervisor`: `{ status, steps, approvedMonth }` | `supervisor`. Approving gives the Supervisor badge, approves a pending account, and moves the old sheet's shifts with their name onto it |
+| `mySupervisorRow` | signedIn | | `supervisor` (or null) |
+| `askToSupervise` | signedIn | | `supervisor`. Starts the paperwork and tells the leads, mentors and boosters |
 
 ### Icarus actions (`icarus.ts`)
 
@@ -313,7 +318,7 @@ Once, by someone with Wix admin and the team Google account.
    | `ops_counters` | Site members | Admin | `key` (text), `next` (number), `since` (text: where GitHub sync stopped, one row per repository) |
    | `ops_history` | Site members | Admin | `recordKind`, `recordId`, `actorId`, `actorName`, `action`, `summary`, `at`, `type` (text: what happened, for notifications, for example `person.approved`); `data` (object); `actorIsAgent` (boolean) |
    | `ops_projects` | Site members | Admin | `number` (number); `name`, `description`, `status`, `githubRepo`, `startDate`, `endDate` (text); `subteams` (tags) |
-   | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole`, `photoUrl`, `discordId`, `discordDmChannelId` (text); `subteams` (tags); `active`, `deleted` (boolean); `prefs`, `notificationPrefs` (object) |
+   | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole`, `photoUrl`, `discordId`, `discordDmChannelId` (text); `subteams` (tags); `active`, `deleted` (boolean); `prefs`, `notificationPrefs`, `supervisor` (object: the Calendar's supervisor paperwork) |
    | `ops_roster` | **Admin** | Admin | `studentId`, `firstName`, `lastName`, `grade`, `subteam`, `memberId` (text); `active` (boolean). Student IDs are private: never readable by members |
    | `ops_notifications` | **Admin** | Admin | `recipientId`, `kind`, `title`, `text`, `url`, `recordKind`, `recordId`, `createdAt`, `readAt`, `dedupeKey`, `expiresAt`, `discord`, `discordError`, `sentAt`, `push` (text); `discordTries` (number) |
    | `ops_link_codes` | **Admin** | Admin | `memberId`, `kind`, `hash`, `expiresAt` (text) |

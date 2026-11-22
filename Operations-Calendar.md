@@ -1,8 +1,9 @@
 # Calendar (`/apps/calendar`)
 
 > **Built in parts (Nov 2026).** Part 1, the Calendar core ([#306](https://github.com/Team-6220/team6220.org/pull/306)),
-> and part 2, scheduling for leads ([#307](https://github.com/Team-6220/team6220.org/pull/307)), are live. Parts 3 (supervision sign-ups) and 4 (Comps & More,
-> .ics export, public view, Home cards) are next. The screens follow the prototype (Claude Design canvas, Calendar
+> part 2, scheduling for leads ([#307](https://github.com/Team-6220/team6220.org/pull/307)), and part 3, supervision
+> ([#309](https://github.com/Team-6220/team6220.org/pull/309)), are live. Part 4 (Comps & More, .ics export, public view,
+> Home cards) is next. The screens follow the prototype (Claude Design canvas, Calendar
 > screens). Part of the [Team Operations plan](Operations-Overview).
 
 The Calendar replaces the **FRC Meeting Schedule** Google Sheet (one tab per month, with parents typing their names
@@ -48,6 +49,25 @@ fixed meeting. Changing or removing a season part's meeting for one day marks it
 day it was on), and the schedule leaves that day alone from then on. When a meeting's times change, its shifts are
 made again. Supervisors on a shift whose times changed are taken off, and part 3 will notify them.
 
+### Supervision
+
+| Screen | Address | Who | What it does |
+| --- | --- | --- | --- |
+| My shifts | `/apps/calendar/myshifts` | Supervisors | Your upcoming shifts, with **Withdraw** |
+| Open shifts | `/apps/calendar/open` | Everyone | Shifts in the next four weeks with no supervisor. Approved supervisors **Sign up**; leads, mentors and boosters **Put in…** any approved supervisor |
+| Meeting page | `/apps/calendar/event?id=` | Everyone | Sign up, Withdraw, or (leads, mentors, boosters) Put in… / Take off, per shift |
+| Supervisors | `/apps/calendar/supervisors` | Leads, mentors, boosters | Everyone with supervisor paperwork: approved month, shifts and hours supervised, status. **+ Add supervisor** picks an account; the pencil changes status and the five steps |
+| Become a supervisor | `/apps/calendar/become` | Anyone signed in, **even before a web admin approves their account** | Your five steps (Done / Waiting / Not yet). **I want to supervise** starts your paperwork and tells the leads, mentors and boosters |
+
+How it works:
+
+- A supervisor's paperwork is kept **on their own account row** (`ops_people.supervisor`: `status` = `started`, `approved` or `inactive`; `steps`, five of `done`, `waiting` or ""; `approvedMonth`). There is no separate supervisor list.
+- **Approving** someone gives them the Supervisor badge, and approves their account if it was still waiting for a web admin.
+- Only approved supervisors can take a shift. One supervisor per shift.
+- **The old sheet's shifts** carry only a parent's name. When that parent asks to supervise, or is approved, the shifts with exactly their name (letter case doesn't matter) move onto their account, so their history counts. A matching name never gives access by itself.
+- Only leads, mentors, boosters and the person themselves see the paperwork steps. Everyone else sees only whether someone is a supervisor (`listRecords` trims other people's rows, [#310](https://github.com/Team-6220/team6220.org/pull/310)).
+- **Notifications** (Account → Notifications, "Calendar"): *You supervise a meeting tomorrow* (the timer, once per shift); *Your shift moved, was removed, or someone put you in one*; *A supervisor withdrew, so a shift is open* (leads, mentors, boosters and approved supervisors); *Someone wants to become a supervisor* (leads, mentors, boosters).
+
 ## Data
 
 Two Wix CMS collections. Members **read** them through the server (`listRecords`). **Every change** goes through
@@ -83,11 +103,6 @@ name). Decisions made for it:
 - These meetings are **fixed days**: Meeting schedule never moves them. There are no season parts yet.
 - Its 8 breaks are Meeting schedule breaks (`skipMeetings`), so they show in Meeting schedule.
 
-## Known issues
-
-- Nov 22, 2026: the buttons in the right-click menu on the app sidebar's items do nothing (reported, not fixed yet). This is the shared app frame's sidebar, not the Calendar.
-
 ## Still to come
 
-- **Part 3:** My shifts, Open shifts, sign up and withdraw, Supervisors, Become a supervisor, shift notifications. Parents from the old sheet get linked to their accounts.
-- **Part 4:** Comps & More, .ics export, the public calendar, and Home cards.
+- **Part 4:** Comps & More, .ics export (also on My shifts), the public calendar, and Home cards.
