@@ -77,7 +77,11 @@ Nov 16, 2026. The apps overhaul's backend plan (the "Team 6220 Apps: Backend Pla
 - [x] Sign-in: `auth.ts` uses `/api/auth/login` and `/api/auth/logout`; the browser client reads the `wixSession`
       cookie; `/api/site` reads the member and badges from the session and refuses cross-site requests
       (`Sec-Fetch-Site`). `WIX_CLIENT_ID` is the new client (`74e98aee-…`) in `config.ts`, the forms in `site-b.js`, and
-      the Apps Scripts' defaults. **To do:** test sign-in on a preview.
+      the Apps Scripts' defaults. Sign-in works on a preview once its address is in Headless Settings → Allowed authorization
+      redirect URIs; since Nov 22, 2026 the preview workflow adds it itself (`scripts/wix-allow-preview.mjs`, step "Allow the
+      preview to sign in"; [#314](https://github.com/Team-6220/team6220.org/pull/314)). The app holds at most 20 URIs, so it keeps
+      the 12 newest previews and never touches the live and localhost entries. It needs the CI `WIX_API_KEY` to have the
+      **Manage OAuth Apps** permission, and it never fails a pull request (a problem prints a warning).
 - [x] Secrets: `src/server/wix-secrets.ts` reads Wix Secrets Manager values with elevated permissions, one secret
       per call, only when an action needs it. Form signups use an elevated Wix query, so they need no API key.
 - [x] **Operations server (all of ops-api) on `/api/ops`**, one-to-one with the old actions, in

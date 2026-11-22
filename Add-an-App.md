@@ -139,7 +139,17 @@ exist for your app (it shows "Coming soon"): change it to
 ```
 
 - `access`: `"team"` shows it to approved members; `"public"` also to signed-out visitors (GoldSim, WingIt);
-  `"web-admin"` only to Web Admins. `guests: true` also shows it to Guests. `note` is an optional small line on its card.
+  `"web-admin"` only to Web Admins. `guests: true` also shows it to Guests. `publicView: true` shows it to everyone who
+  can't open it fully (signed out, waiting for approval, alumni), because the app has a public view (the Calendar).
+  `note` is an optional small line on its card.
+- **The menu only appears with `"ready": true`.** Without it the app has a rail icon and no left panel (Attendance
+  went live without it once, and had no menu until it was added).
+- **Who sees an app in the rail, the top bar, search and the main site's Resources → Apps menu** follows those flags:
+  signed out, waiting for approval and alumni see the public apps and `publicView` apps; Guests add the `guests` apps;
+  team members see everything except Web Admin apps; Web Admins see all. The apps' own pages save who is looking in the
+  browser (`ops.getViewer` → `saveAccessHint`, next to the name in `team6220.member`), and `account.js`
+  (`team6220Account.canOpen`) decides. It only decides what to **show**; each app and the server still check for themselves.
+  It filters only on the team server's build, so the static test build and `?demo=` pages show every app.
 - `category` is its section in the rail and All apps (Operations, Mechanical, Strategy, Fun, Admin). Apps never move
   between sections; people reorder them inside one.
 - `icon` is a name from `packages/assets/scripts/icons.js` (add one there if you need it).

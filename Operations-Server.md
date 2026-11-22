@@ -101,6 +101,7 @@ A person with several badges gets everything any of them allows. The rules are i
 | `getAccount` | signedIn | | `profile` (first and last name, GitHub and Discord usernames; grade and student ID from the roster for students) and `prefs` |
 | `saveMyProfile` | signedIn | `profile` (any of `firstName`, `lastName`, `githubLogin`, `discordName`) | `profile`. A typed name replaces the Google name, here and on the roster |
 | `savePrefs` | signedIn | `prefs`: the frame's settings (layout, pins, hidden apps, order, keybinds), up to 20 KB | |
+| `linkStudentId` | signedIn | `studentId`, `lastName` | `profile`. Links your account to the unclaimed `ops_roster` row with that ID and last name (for someone already in the apps). No badge is given. A wrong ID and a wrong last name give the same answer |
 | `finishProfile` | signedIn | `form`: `role`, `firstName`, `lastName`, and for students `studentId`, `discordName`, `subteams` | `approved`, `message`. A student whose ID and last name match an unclaimed `ops_roster` row is approved in Wix, gets `Team Member` and the chosen subteam badges, and the row is linked to them; anyone else waits for a person |
 | `setMyPhoto` | signedIn | `photo`: a JPEG, PNG or WebP data URL, up to 400 KB (the apps send a 256px square) | `photoUrl`. Uploaded to the Media Manager (`/team6220/profile-photos`) and set as the Wix profile photo |
 | `deleteMyAccount` | signedIn | | Deletes the Wix member and their badges, unlinks their roster row, and keeps only their name in `ops_people` (`deleted: true`) so old records still read right |
@@ -215,6 +216,7 @@ The maths is in `packages/data/src/attendance/stats.ts`, which the demo backend 
 | `attKioskSignIn` | anyone with the token | `kioskToken`, `studentId`, `mode` (`in` or `out`) | `result`: `status`, `name`, `message` |
 | `attKioskRegister` | anyone with the token | `kioskToken`, `studentId`, `firstName`, `lastName` | `result`. Adds the ID to the roster (if allowed), then signs them in |
 | `attKioskToday` | anyone with the token | `kioskToken` | `rows`: who signed in today (names and times) |
+| `attKioskQuick` | anyone with the token | `kioskToken` | `ids`: five random student IDs (no names) for Random quick sign in, leaving out people who already signed in today |
 
 A closed, expired or made-up kiosk token answers `kiosk-closed`.
 

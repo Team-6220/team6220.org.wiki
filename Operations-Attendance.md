@@ -27,7 +27,7 @@ the copy an Attendance Admin makes of a month.
 | My hours | `/apps/attendance/hours` | Hours this season and this month, your attendance %, mandatory meetings, a warning below the minimum, and a chart by month |
 | Past meetings | `/apps/attendance/past` | Every past meeting: who it was for, how many signed in, mandatory, and who was absent |
 | Stats | `/apps/attendance/stats` | Average per meeting, season attendance, best day and meeting, individual attendance, members above the minimum, a chart (team and each subteam, competitions marked) and a subteam table |
-| Kiosk | `/apps/attendance/kiosk` | Admins. Sign in, or **Sign out (leaving early)**; type or scan an ID; a name form for an ID that isn't on the roster; sound; full screen; who signed in today |
+| Kiosk | `/apps/attendance/kiosk` | Admins. Sign in, or **Sign out (leaving early)**; type or scan an ID; **Random quick sign in**; a name form for an ID that isn't on the roster; sound; full screen; who signed in today |
 | Import from the Sheet | `/apps/attendance/import` | Admins, once: paste columns A and B of the old Sheet's Data tab |
 
 ## The rules
@@ -43,7 +43,9 @@ the copy an Attendance Admin makes of a month.
 - **Names follow the roster:** a sign-in records the student ID, and the name shown is the roster's, which the profile keeps
   in sync. A name change updates every past and future sign-in.
 - **Your own screens** (Did I sign in?, My hours) use your account's roster row (`ops_roster.memberId`, set when you finish your
-  profile). If there is none, they say so.
+  profile). If there is none, they say so. Someone already in the apps can link it themselves in **Account → Link my student
+  ID** (`linkStudentId`): the student ID and last name must match the roster, and only a row nobody else has is linked. A wrong
+  ID and a wrong last name give the same answer, so it can't be used to look IDs up. It gives no badge.
 
 All of this is worked out in `packages/data/src/attendance/stats.ts`, which the server and the demo backend share.
 
@@ -54,6 +56,17 @@ token (`att_kiosks`); the token lives in the tab's session storage. It closes by
 when closed. A USB or Bluetooth scanner that "types" the ID and presses Enter works; so does typing. A sign-in is one per
 person per day; a second tap says when they signed in. An ID that isn't on the roster asks for a first and last name (if
 `allowNewMembers` is on, the default), adds them to the roster and signs them in.
+
+### Random quick sign in
+
+On the Sign in tab, five random student IDs show as buttons across the screen (no names). **Clicking one is the same as scanning
+that ID**, so nobody has to type, and it goes through the same checks (known ID, sign in or out, the name form for an unknown
+ID). The five are picked at random (`attKioskQuick`) from the roster, leaving out anyone who already signed in today so each
+button can sign someone in, and they change after each sign-in. Later, a member's chance of being picked will go up with
+their scouting-app rewards (not built). From the prototype's comments (Nov 14, 2026).
+
+Also: **Open kiosk** on Today goes full screen and opens the kiosk at once (full screen has to start in the click). The ID box
+always keeps the cursor: clicking the background or a button gives it straight back, unless the cursor went to the name form.
 
 ## Data
 
