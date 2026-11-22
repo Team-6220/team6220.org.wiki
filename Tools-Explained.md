@@ -152,8 +152,8 @@ How we use Wix in code: [Architecture](Architecture). Step-by-step admin tasks: 
 - **GitHub Actions** runs scripts on GitHub's computers when something happens (a pull request opens, a branch is
   merged). The scripts are YAML files in `.github/workflows/`.
 - We have five: `ci.yml` (checks every PR; the required job is named `ci`), `e2e.yml` (browser tests of the built site),
-  `wix-preview.yml` (builds a hidden Wix preview link on every PR), `wix-release.yml` (run by hand to publish `main` to the
-  live site) and `goldsim.yml` (extra GoldSim checks, only when GoldSim changes, not required).
+  `wix-preview.yml` (builds a hidden Wix preview link on every PR), `wix-release.yml` (publishes `main` to the live site after
+  every merge; can also be run by hand) and `goldsim.yml` (extra GoldSim checks, only when GoldSim changes, not required).
 - The **Actions** tab on GitHub shows every run, with logs. A red X on your PR means "click Details and read the log".
   Details: [Deploy and CI](Deploy-and-CI).
 

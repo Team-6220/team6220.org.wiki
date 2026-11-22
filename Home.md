@@ -6,8 +6,8 @@ If you only have ten minutes, read [How it fits together](Architecture), then ju
 
 > **Status (Nov 2026).** The site is **live on Wix hosting at `https://www.team6220.org`** (switched on 2026-11-21). It is built from
 > the GitHub repo [Team-6220/team6220.org](https://github.com/Team-6220/team6220.org) with Astro, hosted and logged in by
-> Wix, with server endpoints under `/api`. The old `dev.team6220.org` prototype is gone. **A merge to `main` does not publish
-> the site: a Web Admin releases it** ([Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)). This wiki is the
+> Wix, with server endpoints under `/api`. The old `dev.team6220.org` prototype is gone. **A merge to `main` publishes the
+> site by itself** a few minutes later ([Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)). This wiki is the
 > source of truth for the docs; the repo's `docs/` folder keeps only files that scripts check.
 
 ## I want to...
@@ -64,8 +64,8 @@ These record the 2026 move to Wix hosting. They show what was decided and done a
    unless they pass.
 5. Open a pull request. A bot posts a **Wix preview link** on it so you can try your change on a real Wix build.
 
-Every change goes through a **pull request** with one review. You never edit the live site directly. A Web Admin
-**releases** the merged `main` to the live site ([Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)).
+Every change goes through a **pull request** with one review. You never edit the live site directly. Merging into `main`
+**releases** it to the live site by itself ([Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)).
 
 ## Rules of thumb (the short version)
 

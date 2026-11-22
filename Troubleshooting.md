@@ -226,9 +226,10 @@ their Drive file is shared "anyone with the link".
 
 ### I merged but the site didn't change
 
-Merging to `main` does **not** publish the site. Someone has to run **Actions → Wix release → Run workflow** on `main`
-([Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)). If you did, open that run in the Actions tab: red means the build
-or the release failed (open the log). Releasing clears Wix's cache, but your browser may still show the old page; hard-reload.
+Merging to `main` starts **Actions → Wix release** by itself; it takes a few minutes
+([Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)). Open that run in the Actions tab: yellow means it's still going,
+red means the build or the release failed (open the log, fix it, and run the workflow again by hand). Releasing clears Wix's
+cache, but your browser may still show the old page; hard-reload.
 
 ### The Wix preview link on my pull request stopped working
 

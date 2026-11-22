@@ -11,7 +11,7 @@ flowchart LR
   B --> C["ci.yml + e2e.yml run<br/>(required job: ci)"]
   B --> P["wix-preview.yml builds a<br/>hidden preview link, posts it on the PR"]
   C -- "green + 1 review" --> D["Merge to main"]
-  D --> R["A Web Admin runs<br/>Actions > Wix release"]
+  D --> R["wix-release.yml runs<br/>by itself"]
   R --> L["Live at www.team6220.org"]
 ```
 
@@ -23,18 +23,21 @@ flowchart LR
    Previews only last about **3 days** (their server code stops working); push again, or re-run the "Wix preview"
    workflow, to get a fresh link.
 5. A reviewer approves (GitHub routes PRs to `@Team-6220/webmasters` through `.github/CODEOWNERS`) and you merge.
-6. **Merging does not publish the site.** To put what is on `main` live, run the release (next section).
+6. **Merging publishes the site.** The Wix release workflow starts by itself and the change is live a few minutes later
+   (next section).
 
 ## Releasing to the live site
 
-**A merge to `main` does not release by itself.** A person releases:
+**Every merge to `main` releases the site** (since 2026-11-22; before that a Web Admin ran it by hand). The pull request
+has already passed `ci` and a review, so nothing else is needed:
 
-1. In the repo, open **Actions → Wix release → Run workflow**, keep the branch on `main`, type a short comment (what
-   this release is, not shown to visitors), and run it.
-2. The workflow checks out `main`, installs everything, runs `wix build`, then `wix release --comment "..."`. It ends with
-   "Site published on team6220.org". It takes a few minutes. It refuses to run on any branch other than `main`, so a
-   preview branch can never go live by mistake.
-3. Releasing also clears the site's cache, so visitors get the new version. If you still see old content, release again.
+1. The merge starts **Actions → Wix release**. It checks out `main`, installs everything, runs `wix build`, then
+   `wix release`, with the merged commit's first line as the comment in Wix's release list. It ends with "Site published
+   on team6220.org", a few minutes after the merge. It refuses to run on any branch other than `main`, so a preview
+   branch can never go live by mistake. Two merges close together release one after the other, never at the same time.
+2. Releasing also clears the site's cache, so visitors get the new version.
+3. **To release again without a change** (the cache looks stale, or a release failed for a reason outside the code), open
+   **Actions → Wix release → Run workflow**, keep the branch on `main`, type a short comment, and run it.
 
 **If a release breaks the site:** in Wix → **Headless Settings** use **Switch Back** to restore the previous site, then fix
 the problem on a pull request. (Switch Back was the undo for the whole migration; it is still the quickest way back.)
@@ -74,7 +77,8 @@ secrets are missing it skips quietly.
 
 ### `wix-release.yml` (Wix release)
 
-Run by hand only (`workflow_dispatch`), only from `main`. See [Releasing to the live site](#releasing-to-the-live-site).
+Runs on every push to `main` (every merge), and can be run by hand (`workflow_dispatch`) to release again. Only from
+`main`. See [Releasing to the live site](#releasing-to-the-live-site).
 Both Wix workflows use Node 24 (the Wix CLI needs 24.22.1 or newer) and the GitHub **environment** named `wix`.
 
 ### `goldsim.yml` (GoldSim checks)

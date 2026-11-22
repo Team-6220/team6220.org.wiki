@@ -7,8 +7,8 @@ Recipes for the edits people make most. Each one names the real files. Paths are
 1. Make the edit on a new branch.
 2. Check it on your computer: `pnpm dev`, open <http://localhost:4321>.
 3. Run `pnpm check` and `pnpm build` (both must succeed).
-4. Open a pull request. After review and merge, a Web Admin **releases** the site (Actions → Wix release); merging alone does
-   not publish it ([Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)).
+4. Open a pull request. After review, merging it publishes the site by itself a few minutes later (Actions → Wix release;
+   [Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)).
 
 Not sure what a tool word means? See [Tools Explained](Tools-Explained). The recipes below are code edits. The Site Manager
 app (`/apps/site`, Web Admins only; [Site Manager Plan](Site-Manager-Plan), #109) already has forms for the summer camp,
