@@ -1,8 +1,7 @@
 # Calendar (`/apps/calendar`)
 
-> **Built in parts (Nov 2026).** Part 1, the Calendar core, is live
-> ([#306](https://github.com/Team-6220/team6220.org/pull/306)). Part 2, scheduling for leads, is in review
-> ([#307](https://github.com/Team-6220/team6220.org/pull/307)). Parts 3 (supervision sign-ups) and 4 (Comps & More,
+> **Built in parts (Nov 2026).** Part 1, the Calendar core ([#306](https://github.com/Team-6220/team6220.org/pull/306)),
+> and part 2, scheduling for leads ([#307](https://github.com/Team-6220/team6220.org/pull/307)), are live. Parts 3 (supervision sign-ups) and 4 (Comps & More,
 > .ics export, public view, Home cards) are next. The screens follow the prototype (Claude Design canvas, Calendar
 > screens). Part of the [Team Operations plan](Operations-Overview).
 
@@ -30,6 +29,25 @@ supervisors), see every meeting.
 | Coming up | `/apps/calendar/agenda` | The next two weeks as a list |
 | Meeting or event | `/apps/calendar/event?id=...` | One meeting with its supervision shifts, or a competition, event or break |
 
+### Changing the calendar (leads, mentors, boosters)
+
+| Screen | Address | What it does |
+| --- | --- | --- |
+| Edit mode | Toggle at the top of Month | Click a day for New event, New season part or New break. Drag over several days to add a season part or a break. Click a meeting, event or break to edit it. Right-click (long-press on Android) a meeting for Edit, ★ Mark as mandatory or Remove, or a day to add something |
+| New event / New break | `/apps/calendar/new?type=meeting\|event\|break&date=` | A team meeting with supervision shifts, an event, or a break. A break added here is only marked on the calendar: meetings still happen during it |
+| Edit | `/apps/calendar/edit?id=...` | One meeting or event. For a meeting from a season part, only that day changes |
+| Meeting schedule | `/apps/calendar/schedule` | Season parts (days, times like `3:20–5:00 · Sat 10:00–2:00`, shifts like `1 · Sat 2`) and breaks. **Save schedule** makes the meetings from tomorrow on |
+| New season part | `/apps/calendar/part?from=&to=` | From the calendar; saves straight away |
+| Assign meetings | `/apps/calendar/assign` | **Leads only.** The next four weeks: who each meeting is for, and which are mandatory (#291) |
+| View as a member | `/apps/calendar/member` | **Leads only.** The next four weeks as one subteam's member sees them |
+
+**How Meeting schedule works.** A meeting is either *fixed* (added by hand, or loaded from the old sheet) or made from
+a season part (`partId`). Saving the schedule only adds, moves and removes meetings made from season parts, and only
+from tomorrow on. It makes no meetings on Meeting schedule breaks or competition days, or on a day that already has a
+fixed meeting. Changing or removing a season part's meeting for one day marks it `edited` (and keeps `partDate`, the
+day it was on), and the schedule leaves that day alone from then on. When a meeting's times change, its shifts are
+made again. Supervisors on a shift whose times changed are taken off, and part 3 will notify them.
+
 ## Data
 
 Two Wix CMS collections. Members **read** them through the server (`listRecords`). **Every change** goes through
@@ -37,8 +55,8 @@ Two Wix CMS collections. Members **read** them through the server (`listRecords`
 
 | Collection | Fields |
 | --- | --- |
-| `cal_events` | `type` (`meeting`, `competition`, `event`, `break`, `part`), `title` ("" for an ordinary meeting, shown as "Team meeting"), `startDate`, `endDate` (yyyy-mm-dd), `startTime`, `endTime` (HH:MM, 24-hour, team time), `location`, `notes`, `setupDate` (competitions) (text); `mandatory`, `public`, `cancelled` (boolean); `subteams` (tags) |
-| `cal_shifts` | `eventId`, `start`, `end`, `memberId`, `name`, `signedUpAt` (text). One row per supervision slot on a meeting. `name` without `memberId` is a parent's name copied from the old sheet |
+| `cal_events` | `type` (`meeting`, `competition`, `event`, `break`, `part`), `title` ("" for an ordinary meeting, shown as "Team meeting"), `startDate`, `endDate` (yyyy-mm-dd), `startTime`, `endTime` (HH:MM, 24-hour, team time), `location`, `notes`, `setupDate` (competitions), `partId`, `partDate` (text); `mandatory`, `public`, `cancelled`, `edited`, `skipMeetings` (breaks from Meeting schedule) (boolean); `subteams` (tags); `pattern` (season parts: `[{ day, start, end, shifts }]`, day 0 = Sunday) |
+| `cal_shifts` | `eventId`, `start`, `end`, `memberId`, `name`, `signedUpAt` (text); `cancelled` (boolean). One row per supervision slot on a meeting. `name` without `memberId` is a parent's name copied from the old sheet |
 
 Dates and times are plain text in team time (America/Los_Angeles), so they sort as text and never shift with time
 zones. Removing something sets `cancelled`. Nothing is deleted, so one bulk save does it.
@@ -62,10 +80,14 @@ name). Decisions made for it:
   7:45–6:00; Beach Blitz in San Juan Capistrano; the break ranges (Thanksgiving Nov 21–28, Finals Dec 13–18, Winter
   Dec 19 – Jan 3, Ski week Feb 14–22, Spring Mar 27 – Apr 4, AP testing May 3–14).
 - Parent meeting, New parent meeting and Moving of donations are team-only (`public: false`).
-- These meetings are **fixed days**: Meeting schedule (part 2) never moves them.
+- These meetings are **fixed days**: Meeting schedule never moves them. There are no season parts yet.
+- Its 8 breaks are Meeting schedule breaks (`skipMeetings`), so they show in Meeting schedule.
+
+## Known issues
+
+- Nov 22, 2026: on the preview, the buttons in the right-click menu did nothing (reported, not fixed yet). It works in demo mode, so it needs checking on the live site.
 
 ## Still to come
 
-- **Part 2:** edit mode, New event and New break, edit one day, Meeting schedule (season parts), Assign meetings to subteams (#291), View as a member.
 - **Part 3:** My shifts, Open shifts, sign up and withdraw, Supervisors, Become a supervisor, shift notifications. Parents from the old sheet get linked to their accounts.
 - **Part 4:** Comps & More, .ics export, the public calendar, and Home cards.

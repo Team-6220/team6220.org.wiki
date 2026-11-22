@@ -70,6 +70,7 @@ browser is only for looks.
 | `approver` | `Mentor`, `Booster` | Signing BOM lines and buying |
 | `peopleAdmin` | `Lead`, `Mentor`, `Web Admin` | Changing anyone's subteams; importing the student roster |
 | `business` | `Subteam: Operations`, `Lead`, `Mentor`, `Booster` | The Business app (sponsors, grants, emails), once it is built |
+| `scheduler` | `Lead`, `Mentor`, `Booster` | Changing the Calendar: events, breaks, Meeting schedule, one day's meeting |
 | `signedIn` | anyone signed in, with or without badges (not Apollo) | Only their own account: profile, picture, settings, finishing their profile, deleting their account |
 
 A person with several badges gets everything any of them allows. The rules are in one place, `rolesFor` in
@@ -175,6 +176,18 @@ quantity of a signed line removes its signatures; only fully signed lines in a s
 ordered; an ordered line cannot be edited; a Supervisor can call none of these. `packages/data/test/bom-rules.test.ts`
 runs the same checks against this code and against the demo backend. `signLines` and `receiveLines` take up to 200
 lines, `addLines` 100 rows and `importOrder` 500 lines per request.
+
+### Calendar actions (`calendar.ts`)
+
+What each change does is worked out in `packages/data/src/calendar/plan.ts`, which the demo backend uses too. See
+[Operations Calendar](Operations-Calendar).
+
+| Action | Who | Sends | Returns |
+| --- | --- | --- | --- |
+| `saveCalEvent` | scheduler | `event` (`_id` to change one: a meeting, event, competition or break); `shifts` (a meeting's `{ start, end }` list; left out = keep the ones it has) | `event`, `shifts`. Supervisors keep a shift whose times didn't change. Changing a meeting from a season part marks it `edited` |
+| `removeCalEvent` | scheduler | `id` | Cancels the event and its shifts |
+| `saveSchedule` | scheduler | `parts`, `breaks`: every season part and Meeting schedule break as they should be now (ones left out are removed) | `added`, `moved`, `removed`: the meetings made, changed or removed from tomorrow on |
+| `assignMeetings` | lead | `changes`: `{ id, subteams, mandatory }` (up to 200) | `saved` |
 
 ### Icarus actions (`icarus.ts`)
 
