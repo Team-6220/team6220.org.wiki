@@ -18,7 +18,7 @@ the tools. The rules for *building* an app are in [App design rules](App-Design-
 | Place | What belongs there | Notes |
 | --- | --- | --- |
 | **The team apps** (`team6220.org/apps`) | Tools used repeatedly all season: tasks (Icarus), purchasing (BOM), part making (Production), parts and tools (Inventory), meeting sign-in (Attendance) | One login, one dashboard. See [App design rules](App-Design-Rules) |
-| **Google Drive / Google Workspace** | Knowledge, resources, how-tos, education material | **Everything in the Workspace is shared with the team drive**, except information students should not see (for example private information for the booster club). Leads-only material goes somewhere only leads can open (**To confirm:** a restricted Drive folder, a Google Doc for leads, or a leads-only page) |
+| **Google Drive / Google Workspace** | Knowledge, resources, how-tos, education material | **Everything in the Workspace is shared with the team drive**, except information students should not see (for example private information for the booster club). Leads-only material lives in a **restricted Drive folder owned by `losalfrc@gmail.com`**, shared only with the current leads (decided 2026-11-22). Owning it from the shared account means it never leaves with a graduating lead |
 | **Discord** | Day-to-day communication, and documentation that is part of the conversation | |
 | **Onshape** | CAD | |
 | **GitHub** | Code, issues, and this wiki (the website's documentation) | The repo is public, so nothing private goes here |
@@ -49,7 +49,8 @@ The goal is that no knowledge or control is lost when a student graduates.
 ## Continuity: what to do each season
 
 1. **Make graduated members alumni** (swap `Team Member` for `Alumni`; never remove them), clean up badges, and import this
-   year's roster so new students are approved when they sign in
+   year's roster so new students are approved when they sign in. Update who can open the leads-only Drive folder on
+   `losalfrc@gmail.com`: add the new leads and remove the old ones
    ([Wix setup and maintenance](Wix-Setup-and-Maintenance#what-to-do-each-season)).
 2. **Check the shared accounts**: someone current can sign in to each, and has the 2FA recovery codes. Rotate passwords if a
    former student knew them.
@@ -96,7 +97,6 @@ Statuses change often; the current source is each app's README in the repo and t
 
 - Should every app be public by default unless it handles team data, or team-only by default? Today the dashboard marks
   each app individually.
-- Where do **leads-only** documents live, and who can open them?
 - Who owns teaching new members to use each app, and where should that guide live?
 - Which Apps Script projects are on which accounts? The three listed above are confirmed; the rest are not written down.
 - Is mobile and kiosk support a written requirement for every new app? (It is proposed in [App design rules](App-Design-Rules).)

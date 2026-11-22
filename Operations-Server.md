@@ -70,7 +70,7 @@ browser is only for looks.
 | `approver` | `Mentor`, `Booster` | Signing BOM lines and buying |
 | `peopleAdmin` | `Lead`, `Mentor`, `Web Admin` | Changing anyone's subteams; importing the student roster |
 | `business` | `Subteam: Operations`, `Lead`, `Mentor`, `Booster` | The Business app (sponsors, grants, emails), once it is built |
-| `signedIn` | anyone signed in, with or without badges (not Apollo) | Only their own account: profile, settings, finishing their profile |
+| `signedIn` | anyone signed in, with or without badges (not Apollo) | Only their own account: profile, picture, settings, finishing their profile, deleting their account |
 
 A person with several badges gets everything any of them allows. The rules are in one place, `rolesFor` in
 `packages/data/src/ops/roles.ts`; the server uses it for the real check and the apps use it for showing and hiding.
@@ -98,6 +98,8 @@ A person with several badges gets everything any of them allows. The rules are i
 | `saveMyProfile` | signedIn | `profile` (any of `firstName`, `lastName`, `githubLogin`, `discordName`) | `profile`. A typed name replaces the Google name, here and on the roster |
 | `savePrefs` | signedIn | `prefs`: the frame's settings (layout, pins, hidden apps, order, keybinds), up to 20 KB | |
 | `finishProfile` | signedIn | `form`: `role`, `firstName`, `lastName`, and for students `studentId`, `discordName`, `subteams` | `approved`, `message`. A student whose ID and last name match an unclaimed `ops_roster` row is approved in Wix, gets `Team Member` and the chosen subteam badges, and the row is linked to them; anyone else waits for a person |
+| `setMyPhoto` | signedIn | `photo`: a JPEG, PNG or WebP data URL, up to 400 KB (the apps send a 256px square) | `photoUrl`. Uploaded to the Media Manager (`/team6220/profile-photos`) and set as the Wix profile photo |
+| `deleteMyAccount` | signedIn | | Deletes the Wix member and their badges, unlinks their roster row, and keeps only their name in `ops_people` (`deleted: true`) so old records still read right |
 | `importRoster` | peopleAdmin | `rows` (up to 1000): `studentId`, `firstName`, `lastName`, `grade` | `added`, `updated`. Matched by student ID; links to members are kept |
 
 The frame saves settings in the browser at once and sends `savePrefs` a moment later; Home loads them once per browser
@@ -255,7 +257,7 @@ Once, by someone with Wix admin and the team Google account.
    | `ops_counters` | Site members | Admin | `key` (text), `next` (number), `since` (text: where GitHub sync stopped, one row per repository) |
    | `ops_history` | Site members | Admin | `recordKind`, `recordId`, `actorId`, `actorName`, `action`, `summary`, `at`, `type` (text: what happened, for notifications, for example `person.approved`); `data` (object); `actorIsAgent` (boolean) |
    | `ops_projects` | Site members | Admin | `number` (number); `name`, `description`, `status`, `githubRepo`, `startDate`, `endDate` (text); `subteams` (tags) |
-   | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole` (text); `subteams` (tags); `active` (boolean); `prefs` (object) |
+   | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole`, `photoUrl` (text); `subteams` (tags); `active`, `deleted` (boolean); `prefs` (object) |
    | `ops_roster` | **Admin** | Admin | `studentId`, `firstName`, `lastName`, `grade`, `memberId` (text); `active` (boolean). Student IDs are private: never readable by members |
 
    BOM (same permissions for all four: read Site members, write Admin):

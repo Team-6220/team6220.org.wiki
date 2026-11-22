@@ -66,7 +66,7 @@ The titles must match **exactly**, because code compares text:
 | `Booster` | `BADGES.booster` | Booster club members who order for the team | Operations apps: the same BOM rights as Mentor |
 | `Supervisor` | `BADGES.supervisor` | Adults who only need to look | Operations apps: view only |
 | `Lead` | `BADGES.lead` | Subteam leads and captains | Operations apps: planning (projects, milestones, templates, BOMs) |
-| `Alumni` | `BADGES.alumni` | Graduated members (they are never removed) | Nothing by itself; keeps their name on old records |
+| `Alumni` | `BADGES.alumni` | Graduated members (they are never removed) | The Calendar (once it is built, step 2 of the apps overhaul), nothing else; keeps their name on old records |
 | `Subteam: Design`, `Subteam: Manufacturing`, `Subteam: Programming`, `Subteam: Electrical`, `Subteam: Operations` | (found by the `Subteam: ` prefix) | Members of that subteam | `Subteam: Operations` also opens the Business app (with Leads, Mentors and Boosters). Members pick their own in Account; the ops API is the only code that assigns them |
 
 (An `Inventory Manager` badge was created and later dropped: every Team Member can edit inventory, a team decision from
