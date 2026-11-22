@@ -304,6 +304,7 @@ Once, by someone with Wix admin and the team Google account.
    | `ops_roster` | **Admin** | Admin | `studentId`, `firstName`, `lastName`, `grade`, `subteam`, `memberId` (text); `active` (boolean). Student IDs are private: never readable by members |
    | `ops_notifications` | **Admin** | Admin | `recipientId`, `kind`, `title`, `text`, `url`, `recordKind`, `recordId`, `createdAt`, `readAt`, `dedupeKey`, `expiresAt`, `discord`, `discordError`, `sentAt`, `push` (text); `discordTries` (number) |
    | `ops_link_codes` | **Admin** | Admin | `memberId`, `kind`, `hash`, `expiresAt` (text) |
+   | `cal_events`, `cal_shifts` | **Admin** | Admin | See [Operations Calendar](Operations-Calendar#data). Members read them through `listRecords` |
 
    BOM (same permissions for all four: read Site members, write Admin):
 

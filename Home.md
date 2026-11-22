@@ -40,7 +40,7 @@ If you only have ten minutes, read [How it fits together](Architecture), then ju
 
 **The operations apps (Icarus, BOM, Production)**
 [Overview](Operations-Overview) · [Architecture](Operations-Architecture) · [Server (`/api/ops`)](Operations-Server) ·
-[Setup](Operations-Setup) · [Icarus](Operations-Icarus) · [BOM](Operations-BOM) · [Production](Operations-Production)
+[Setup](Operations-Setup) · [Icarus](Operations-Icarus) · [BOM](Operations-BOM) · [Production](Operations-Production) · [Calendar](Operations-Calendar)
 
 **The team and its knowledge**
 [Information management and continuity](Information-Management-and-Continuity) · [App design rules](App-Design-Rules)

@@ -156,6 +156,7 @@ sequenceDiagram
 | Icarus (tasks, Gantt) | `icarus_*` collections | `/api/ops` |
 | BOM | `bom_*` collections | `/api/ops` |
 | Production | `production_parts` and related | `/api/ops` |
+| Calendar | `cal_events`, `cal_shifts` | Read with `listRecords`, changed through `/api/ops` ([Operations Calendar](Operations-Calendar)) |
 | People, counters, history | `ops_people`, `ops_roster`, `ops_counters`, `ops_history`, `ops_projects` | `/api/ops` |
 | Notifications (inbox, Discord) | `ops_notifications`, `ops_link_codes` | `/api/ops` (`myInbox`, `markRead`, ...); Discord DMs sent by the server with the bot's token; `/link` from Apollo |
 | GoldSim, WingIt | The visitor's browser only | Static files |

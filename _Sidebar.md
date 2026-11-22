@@ -28,6 +28,7 @@
 - [Setup](Operations-Setup)
 - [Icarus](Operations-Icarus)
 - [BOM](Operations-BOM)
+- [Calendar](Operations-Calendar)
 - [Production](Operations-Production)
 
 **The team**
