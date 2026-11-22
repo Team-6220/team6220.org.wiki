@@ -85,7 +85,7 @@ name). Decisions made for it:
 
 ## Known issues
 
-- Nov 22, 2026: on the preview, the buttons in the right-click menu did nothing (reported, not fixed yet). It works in demo mode, so it needs checking on the live site.
+- Nov 22, 2026: the buttons in the right-click menu on the app sidebar's items do nothing (reported, not fixed yet). This is the shared app frame's sidebar, not the Calendar.
 
 ## Still to come
 
