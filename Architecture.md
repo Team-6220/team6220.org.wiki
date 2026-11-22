@@ -157,6 +157,7 @@ sequenceDiagram
 | BOM | `bom_*` collections | `/api/ops` |
 | Production | `production_parts` and related | `/api/ops` |
 | People, counters, history | `ops_people`, `ops_roster`, `ops_counters`, `ops_history`, `ops_projects` | `/api/ops` |
+| Notifications (inbox, Discord) | `ops_notifications`, `ops_link_codes` | `/api/ops` (`myInbox`, `markRead`, ...); Discord DMs sent by the server with the bot's token; `/link` from Apollo |
 | GoldSim, WingIt | The visitor's browser only | Static files |
 | Scouting, Pit display | Planned | Not built |
 

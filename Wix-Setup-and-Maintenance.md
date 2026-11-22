@@ -161,7 +161,8 @@ key named "Wix CLI for Claude" in `programming@team6220.org` is no longer used a
 
 **Local development** uses `.env.local` from `wix env pull`, which also holds a client secret and is git-ignored.
 
-**Server-only secrets** (the timer and webhook secrets, the Apollo key hash, the GitHub App and token, the TBA key) live in
+**Server-only secrets** (the timer and webhook secrets, the Apollo key hash, the GitHub App and token, the TBA key, the
+Discord bot token and OAuth client) live in
 **Wix Secrets Manager** (Dashboard → Developer Tools → Secrets Manager); the names and what each is for are in
 [Operations Server](Operations-Server#setup). For a one-off script, put `WIX_API_KEY` and `WIX_SITE_ID` in your shell for
 that single run, then `unset` them and **revoke the key** afterwards. Never commit one.

@@ -139,6 +139,9 @@ If a rule here and a screen disagree, fix the screen, or change the rule in the 
 - Anything deleted can be undone for a few seconds, or asks first when it cannot be undone.
 - Pending, spent and requested amounts are always shown with their meaning: "Pending", "Spent", not bare numbers.
 - A button that opens something outside the app (GitHub, Onshape, a vendor) is marked with the ↗ symbol.
+- **Notifications** come from the server, never the browser. Every one lands in the inbox on Home first; Discord (and
+  later push) are copies the person chooses in Account → Notifications. The person who made a change never hears
+  about it, and many changes at once are one notification ("12 of your lines were ordered"), not twelve.
 
 ## 14. Phone and small screens
 

@@ -109,6 +109,47 @@ The last three of the first table (`records.ts`) are what the apps use for reads
 every `store().list`, `save` and `remove` through them whenever the team server is connected. That is what lets the
 server say who may read or change what (see "Locking the collections" in Setup).
 
+### Inbox, notification settings and Discord (`inbox.ts`)
+
+| Action | Who | Sends | Returns |
+| --- | --- | --- | --- |
+| `myInbox` | signedIn | | `items` (your newest 50 notifications) and `unread` |
+| `markRead` | signedIn | `ids`, or `all: true` | `marked`. Only your own |
+| `getNotificationSettings` | signedIn | | `prefs` (or null for the defaults) and `discord` (`{ name }` when linked) |
+| `saveNotificationPrefs` | signedIn | `prefs`: `ways` (`{ kind: { discord, push } }`) and `quietHours` (`on`, `from`, `to` as HH:MM) | |
+| `startDiscordLink` | signedIn | | `code` (6 digits, good for 10 minutes) and `expiresAt` |
+| `unlinkDiscord` | signedIn | | |
+| `linkDiscordCode` | Apollo only | `code`, `discordId`, `discordName` (from `/link` in Discord) | `name` of the member it linked |
+
+"Link with Discord" is not an action but two routes, `GET /api/discord-link` and `/api/discord-link/callback`
+(`discord-link.ts`): Discord's own sign-in, asking only for the account's ID and name.
+
+## Notifications
+
+Every notification is one row in `ops_notifications` per person: it is the inbox item on Home, and it also tracks the
+Discord copy. There is no email. Push comes later (step 7 of the apps overhaul).
+
+- **Where the code is.** The kinds (labels, defaults, who gets them) are one list in
+  `packages/data/src/notifications/catalog.ts`, which Account → Notifications also shows. Who hears about each change is
+  in `ops/server/notify/rules.ts`, one function per kind of change. `notify/outbox.ts` writes the rows and sends to
+  Discord; `notify/reminders.ts` has the timed ones. To add a kind: one entry in the catalog, one rule, and a call
+  from the action that makes the change.
+- **Who.** The person who made a change never hears about it. Nobody gets both a mention and a comment note for the
+  same comment, and BOM news is one notification per person per action ("12 of your lines were ordered").
+- **Discord.** The website sends DMs itself with the bot's token (one web request each). A few go out inside the request
+  that made them; the timer sends the rest within 5 minutes and retries failures up to 5 times. Closed DMs are not
+  retried. A message more than 10 minutes late says so. Someone without Discord linked gets the inbox only.
+- **Quiet hours** (default 10 p.m. to 7 a.m., team time). Discord messages wait, then arrive as one message when quiet
+  hours end. The inbox updates right away.
+- **Linking Discord** proves which Discord account is the person's: "Link with Discord" (Discord's sign-in), or a
+  6-digit code typed as `/link 482913` in Discord, which Apollo's listener on the Pi sends to `linkDiscordCode`. Codes
+  are stored hashed in `ops_link_codes`, which only the server reads. Linking an account that was linked to someone else
+  moves it.
+- **Channel posts** (team-wide news) go to the channels in `DISCORD_CHANNELS` (`packages/data/src/config.ts`). None of
+  the kinds so far post in a channel; Calendar's meeting changes will be the first.
+
+Tests: `packages/data/test/notifications.test.ts`.
+
 ### BOM actions (`bom.ts`)
 
 Members can read the `bom_*` collections but not write them, so every BOM change is one of these.
@@ -235,8 +276,10 @@ Wix hosting has no scheduler, and a request may only make 20 calls, so long jobs
 
 | Endpoint | Called by | Does |
 | --- | --- | --- |
-| `POST /api/ops-timer` `{ "job": "syncGithub" }` | The Apps Script clock every 5 minutes ([ops-timer](https://github.com/Team-6220/team6220.org/blob/main/backend/apps-script/ops-timer/README.md)) | Sends Icarus changes to GitHub, and brings in anything the webhook missed. Reads at most 3 pages of issues per repository and pushes as many tasks as fit; the next run carries on |
+| `POST /api/ops-timer` `{ "job": "syncGithub" }` | The Apps Script clock every 5 minutes (its `setupTriggers` makes all four triggers) ([ops-timer](https://github.com/Team-6220/team6220.org/blob/main/backend/apps-script/ops-timer/README.md)) | Sends Icarus changes to GitHub, and brings in anything the webhook missed. Reads at most 3 pages of issues per repository and pushes as many tasks as fit; the next run carries on |
 | `POST /api/ops-timer` `{ "job": "refreshEvents" }` | The same clock, once a day | Refreshes saved events' dates from The Blue Alliance |
+| `POST /api/ops-timer` `{ "job": "sendDeliveries" }` | The same clock, every 5 minutes | Sends Discord notifications that are waiting, retries failed ones, and sends each person's quiet-hours messages as one when their quiet hours end |
+| `POST /api/ops-timer` `{ "job": "runReminders" }` | The same clock, every 15 minutes | Tasks due tomorrow or overdue, BOM lines waiting for a signature (one summary a day per mentor or booster), orders past their expected arrival. Each has a dedupe key, so nothing is sent twice |
 | `POST /api/github-hook` | GitHub, when an issue changes | Brings that repository's change into Icarus at once |
 
 The timer sends the header `x-timer-secret` (the Wix secret `OPS_TIMER_SECRET`); the webhook is checked with GitHub's
@@ -257,8 +300,10 @@ Once, by someone with Wix admin and the team Google account.
    | `ops_counters` | Site members | Admin | `key` (text), `next` (number), `since` (text: where GitHub sync stopped, one row per repository) |
    | `ops_history` | Site members | Admin | `recordKind`, `recordId`, `actorId`, `actorName`, `action`, `summary`, `at`, `type` (text: what happened, for notifications, for example `person.approved`); `data` (object); `actorIsAgent` (boolean) |
    | `ops_projects` | Site members | Admin | `number` (number); `name`, `description`, `status`, `githubRepo`, `startDate`, `endDate` (text); `subteams` (tags) |
-   | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole`, `photoUrl` (text); `subteams` (tags); `active`, `deleted` (boolean); `prefs` (object) |
-   | `ops_roster` | **Admin** | Admin | `studentId`, `firstName`, `lastName`, `grade`, `memberId` (text); `active` (boolean). Student IDs are private: never readable by members |
+   | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole`, `photoUrl`, `discordId`, `discordDmChannelId` (text); `subteams` (tags); `active`, `deleted` (boolean); `prefs`, `notificationPrefs` (object) |
+   | `ops_roster` | **Admin** | Admin | `studentId`, `firstName`, `lastName`, `grade`, `subteam`, `memberId` (text); `active` (boolean). Student IDs are private: never readable by members |
+   | `ops_notifications` | **Admin** | Admin | `recipientId`, `kind`, `title`, `text`, `url`, `recordKind`, `recordId`, `createdAt`, `readAt`, `dedupeKey`, `expiresAt`, `discord`, `discordError`, `sentAt`, `push` (text); `discordTries` (number) |
+   | `ops_link_codes` | **Admin** | Admin | `memberId`, `kind`, `hash`, `expiresAt` (text) |
 
    BOM (same permissions for all four: read Site members, write Admin):
 
@@ -292,6 +337,14 @@ Once, by someone with Wix admin and the team Google account.
    | `GITHUB_SYNC_PAUSED` | `yes` stops GitHub sync at once |
    | `GITHUB_WEBHOOK_SECRET` | A long random text; the same value goes into the GitHub webhook |
    | `OPS_TIMER_SECRET` | 20 or more random characters; the same value goes into the timer script |
+   | `DISCORD_BOT_TOKEN` | The Discord bot's token, the same one Apollo has on the Pi, for sending notifications. When it's replaced, change it in both places |
+   | `DISCORD_CLIENT_ID` | The bot application's ID (Discord Developer Portal → the application → General Information), for "Link with Discord" |
+   | `DISCORD_CLIENT_SECRET` | Developer Portal → OAuth2 → Client secret, for "Link with Discord" |
+
+   **Discord.** In the Developer Portal, under the bot's application → OAuth2 → Redirects, add
+   `https://www.team6220.org/api/discord-link/callback`. Preview links can't use "Link with Discord" (their address
+   changes); the `/link` code works everywhere. Channel posts go to the channel IDs in `DISCORD_CHANNELS` in
+   `packages/data/src/config.ts` (#team-announcements and #apollo-updates; they aren't secret).
 
    **GitHub token.** Make a fine-grained personal access token on a team bot account that is a member of Team-6220
    (not a student's own account: every synced change on GitHub shows as that account). Resource owner: Team-6220;
