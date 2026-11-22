@@ -30,6 +30,7 @@
 - [BOM](Operations-BOM)
 - [Calendar](Operations-Calendar)
 - [Attendance](Operations-Attendance)
+- [RSVP](Operations-RSVP)
 - [Production](Operations-Production)
 
 **The team**

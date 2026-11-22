@@ -220,6 +220,20 @@ The maths is in `packages/data/src/attendance/stats.ts`, which the demo backend 
 
 A closed, expired or made-up kiosk token answers `kiosk-closed`.
 
+### RSVP actions (`rsvp.ts`)
+
+The rules are in `packages/data/src/rsvp/plan.ts`, which the demo backend uses too. See [Operations RSVP](Operations-RSVP).
+
+| Action | Who | Sends | Returns |
+| --- | --- | --- | --- |
+| `rsvpOpen` | team (Team Member, Mentor, Booster, Lead) | | `forms`: published forms for events not over, each with the event, your state (`none`, `maybe`, `done`) and your answer |
+| `rsvpAnswer` | team | `formId`, `days`, `pit`?, `misses`, `extra` | `answer`. Recounts `finished` and `asked` onto the form |
+| `rsvpResults` | team | `formId` | `results`: who is coming. The private details only for leads, mentors and boosters. Drafts are lead-only |
+| `rsvpManage` | lead | | `rows`: every form by season with counts and state, plus events without a form |
+| `rsvpSaveForm` | lead | `eventId`, `status`, `answerBy`, `questions`, `remind`, `remindAfter` (and `_id` to change one) | `form`. One form per event; a question with answers can't be removed |
+| `rsvpRemind` | lead | `formId` | `sent`: reminds the team members who haven't finished |
+| `rsvpGetSettings` / `rsvpSaveSettings` | lead | `before`, `afterEvery`, `leadSummary`, `includeLink` | `settings` |
+
 ### Icarus actions (`icarus.ts`)
 
 Tasks and comments are read and written with the generic `listRecords`, `saveRecord` and `removeRecord` actions above. These actions are for the planning records only a Lead may change.
@@ -320,9 +334,10 @@ Wix hosting has no scheduler, and a request may only make 20 calls, so long jobs
 
 | Endpoint | Called by | Does |
 | --- | --- | --- |
-| `POST /api/ops-timer` `{ "job": "syncGithub" }` | The Apps Script clock every 5 minutes (its `setupTriggers` makes all four triggers) ([ops-timer](https://github.com/Team-6220/team6220.org/blob/main/backend/apps-script/ops-timer/README.md)) | Sends Icarus changes to GitHub, and brings in anything the webhook missed. Reads at most 3 pages of issues per repository and pushes as many tasks as fit; the next run carries on |
+| `POST /api/ops-timer` `{ "job": "syncGithub" }` | The Apps Script clock every 5 minutes (its `setupTriggers` makes all five triggers) ([ops-timer](https://github.com/Team-6220/team6220.org/blob/main/backend/apps-script/ops-timer/README.md)) | Sends Icarus changes to GitHub, and brings in anything the webhook missed. Reads at most 3 pages of issues per repository and pushes as many tasks as fit; the next run carries on |
 | `POST /api/ops-timer` `{ "job": "refreshEvents" }` | The same clock, once a day | Refreshes saved events' dates from The Blue Alliance |
 | `POST /api/ops-timer` `{ "job": "sendDeliveries" }` | The same clock, every 5 minutes | Sends Discord notifications that are waiting, retries failed ones, and sends each person's quiet-hours messages as one when their quiet hours end |
+| `POST /api/ops-timer` `{ "job": "runRsvpReminders" }` | The same clock, daily at 8 am | RSVP reminders to team members who haven't finished a form, the lead summary the morning it is due. Its own job because of the Wix call budget. See [Operations RSVP](Operations-RSVP#reminders) |
 | `POST /api/ops-timer` `{ "job": "runReminders" }` | The same clock, every 15 minutes | Tasks due tomorrow or overdue, BOM lines waiting for a signature (one summary a day per mentor or booster), orders past their expected arrival. Each has a dedupe key, so nothing is sent twice |
 | `GET /api/calendar.ics` | Google Calendar and Apple Calendar (and anyone with the address) | The public calendar as an .ics feed: public meetings, competitions, events and breaks, with no notes, shifts or supervisors. No sign-in; cached for 15 minutes. Month → Export calendar links to it |
 | `POST /api/github-hook` | GitHub, when an issue changes | Brings that repository's change into Icarus at once |
@@ -351,6 +366,7 @@ Once, by someone with Wix admin and the team Google account.
    | `ops_link_codes` | **Admin** | Admin | `memberId`, `kind`, `hash`, `expiresAt` (text) |
    | `cal_events`, `cal_shifts` | **Admin** | Admin | See [Operations Calendar](Operations-Calendar#data). Members read them through `listRecords` |
    | `att_signins`, `att_kiosks`, `att_settings` | **Admin** | Admin | See [Operations Attendance](Operations-Attendance#data). Only the server reads or writes them |
+   | `rsvp_forms`, `rsvp_answers`, `rsvp_settings` | **Admin** | Admin | See [Operations RSVP](Operations-RSVP#data). Only the server reads or writes them |
 
    BOM (same permissions for all four: read Site members, write Admin):
 

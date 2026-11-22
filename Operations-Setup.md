@@ -50,7 +50,7 @@ Each one is optional: the apps work without it, and the button that needs it exp
 
 | Done | Who | What | Where |
 | --- | --- | --- | --- |
-| [ ] | Team Google account | Set up the clock: copy `backend/apps-script/ops-timer` into an Apps Script project, add its `OPS_TIMER_SECRET`, and add the triggers (5-minute `syncGithub`, daily `refreshEvents`) | script.google.com |
+| [ ] | Team Google account | Set up the clock: copy `backend/apps-script/ops-timer` into an Apps Script project, add its `OPS_TIMER_SECRET`, and add the triggers (5-minute `syncGithub`, daily `refreshEvents`, daily 8 am `runRsvpReminders`; `setupTriggers` makes them all) | script.google.com |
 | [ ] | Anyone with a TBA account | Make a read key on The Blue Alliance (Account → Read API Keys), add it as the Wix secret `TBA_KEY` | thebluealliance.com, Wix → Secrets Manager |
 | [ ] | Org owner | Make a fine-grained GitHub token on a team bot account (Team-6220, all repositories, Issues read and write), add it as the Wix secret `GITHUB_TOKEN`, then add the GitHub webhook. Details in SERVER.md, steps 3 to 5 | github.com, Wix → Secrets Manager |
 | [ ] | Web Admin | Add `githubLogin` (text) to `ops_people`, and `updatedAt` (text) and `githubIssue` (object) to `icarus_tasks` | Wix → CMS |
