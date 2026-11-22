@@ -100,7 +100,7 @@ If a rule here and a screen disagree, fix the screen, or change the rule in the 
 
 - **One source of truth.** A task, a part, an order or a person is stored once and shown in several apps. Editing it in one place changes it everywhere.
 - **Parts are tasks.** A part in the Production tracker links to a task in Icarus. Claiming the part claims the task; finishing it marks the task done. The reverse works too.
-- **Production feeds from the BOM and Inventory.** "Parts to make" lists parts from the BOM. The cut planner and optimizer can pick stock from Inventory and import parts to cut from the Production tracker.
+- **Production feeds from the Inventory.** The cut planner and optimizer can pick stock from Inventory and import parts to cut from the Production tracker.
 - **Orders belong to the BOM.** Anything that needs to be bought becomes a BOM item (the BOM mark / bomb icon next to edit). Vendor, price and links are never retyped in another app.
 - **Show the other app's state, don't copy it.** Icarus shows "8 parts being made" from Production; it does not keep its own count.
 - Switching apps keeps your place: the rail remembers the last page you had open in each app.
