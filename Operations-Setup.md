@@ -50,7 +50,8 @@ Each one is optional: the apps work without it, and the button that needs it exp
 
 | Done | Who | What | Where |
 | --- | --- | --- | --- |
-| [ ] | Team Google account | Set up the clock: copy `backend/apps-script/ops-timer` into an Apps Script project, add its `OPS_TIMER_SECRET`, and add the triggers (5-minute `syncGithub`, daily `refreshEvents`, daily 8 am `runRsvpReminders`; `setupTriggers` makes them all) | script.google.com |
+| [ ] | Team Google account | Set up the clock: copy `backend/apps-script/ops-timer` into an Apps Script project, add its `OPS_TIMER_SECRET`, and add the triggers (5-minute `syncGithub`, daily `refreshEvents`, daily 8 am `runRsvpReminders`, daily 8 am `runBizReminders`; `setupTriggers` makes them all) | script.google.com |
+| [ ] | `business@team6220.org` | Business: make a Drive folder for the files, copy `backend/apps-script/biz-files` into an Apps Script project, set `ROOT_FOLDER_ID` and `FILES_SECRET`, deploy it as a web app (execute as me, access Anyone), then add the Wix secrets `BIZ_FILES_URL` and `BIZ_FILES_SECRET`. Then use Email templates → "Send a test of every template" before any real sponsor email | script.google.com, Wix Secrets Manager |
 | [ ] | Anyone with a TBA account | Make a read key on The Blue Alliance (Account → Read API Keys), add it as the Wix secret `TBA_KEY` | thebluealliance.com, Wix → Secrets Manager |
 | [ ] | Org owner | Make a fine-grained GitHub token on a team bot account (Team-6220, all repositories, Issues read and write), add it as the Wix secret `GITHUB_TOKEN`, then add the GitHub webhook. Details in SERVER.md, steps 3 to 5 | github.com, Wix → Secrets Manager |
 | [ ] | Web Admin | Add `githubLogin` (text) to `ops_people`, and `updatedAt` (text) and `githubIssue` (object) to `icarus_tasks` | Wix → CMS |

@@ -234,6 +234,31 @@ The rules are in `packages/data/src/rsvp/plan.ts`, which the demo backend uses t
 | `rsvpRemind` | lead | `formId` | `sent`: reminds the team members who haven't finished |
 | `rsvpGetSettings` / `rsvpSaveSettings` | lead | `before`, `afterEvery`, `leadSummary`, `includeLink` | `settings` |
 
+### Business actions (`business.ts`, `fundraising.ts`, `resources.ts`, `benefits.ts`)
+
+The rules are in `packages/data/src/business/` (`plan.ts`, `fundraising.ts`, `benefits.ts`, `emailHtml.ts`), which the demo
+backend uses too. See [Operations Business](Operations-Business). `Who` is the role the server checks; **business** is Operations,
+leads, mentors and boosters, and **bizApprover** is Operations or a lead.
+
+| Action | Who | Does |
+| --- | --- | --- |
+| `bizSponsors`, `bizGrants` | team | The tracker rows of a season. Contacts, amounts and notes only for **business** |
+| `bizAddSponsor`, `bizAddGrant` | team | Add a company or grant |
+| `bizSaveSponsor`, `bizSaveGrant`, `bizImportSponsors`, `bizImportGrants`, `bizGrantToSponsor` | business | Change a row, import an earlier season, turn a received grant into a sponsor row |
+| `bizStats` | team | The season's numbers |
+| `bizMy`, `bizPick`, `bizItemSave`, `bizItemSend`, `bizAttach`, `bizFile`, `bizPitchSent`, `bizPitchReply`, `bizFollowUpSent`, `bizMerchAdd`, `bizMerchRemove`, `bizMerchDone`, `bizDistance` | team | A student's own 1-2-3-100 (files go to Drive through the Business helper; `bizDistance` uses Nominatim) |
+| `bizApprovals`, `bizReview`, `bizStatus` | business | What is waiting, one student's records, everyone's standing |
+| `bizDecide`, `bizRemind` | bizApprover | Approve or send back; remind students |
+| `bizGetSettings` | team | 1-2-3-100 settings |
+| `bizSaveSettings` | lead | Change them |
+| `bizTemplates` | team | The email templates and the pitch copy address |
+| `bizTemplateSave`, `bizSendEmail`, `bizTestEmails` | bizApprover | Change a template; send invitations, thank-yous or the update (one email each, in one batch call); send one test of every template to an address |
+| `bizEmails`, `bizBenefits`, `bizBenefitSet`, `bizLogoSet`, `bizPostMark`, `bizSocial`, `bizSocialImage` | business | Sponsor emails queue and log; benefits, logos and posts; the social template and its background |
+| `bizSocialSave`, `bizSocialBackground`, `bizPacketUpload` | bizApprover | Change the captions, upload the background (PNG, 4 MB) or the packet (PDF, 8 MB) |
+| `bizPacket`, `bizPacketFile` | team | The packet and its history; open one |
+| `bizBank` | team | The Answer bank |
+| `bizBankSave`, `bizBankRemove` | lead | Change it |
+
 ### Icarus actions (`icarus.ts`)
 
 Tasks and comments are read and written with the generic `listRecords`, `saveRecord` and `removeRecord` actions above. These actions are for the planning records only a Lead may change.
@@ -334,10 +359,11 @@ Wix hosting has no scheduler, and a request may only make 20 calls, so long jobs
 
 | Endpoint | Called by | Does |
 | --- | --- | --- |
-| `POST /api/ops-timer` `{ "job": "syncGithub" }` | The Apps Script clock every 5 minutes (its `setupTriggers` makes all five triggers) ([ops-timer](https://github.com/Team-6220/team6220.org/blob/main/backend/apps-script/ops-timer/README.md)) | Sends Icarus changes to GitHub, and brings in anything the webhook missed. Reads at most 3 pages of issues per repository and pushes as many tasks as fit; the next run carries on |
+| `POST /api/ops-timer` `{ "job": "syncGithub" }` | The Apps Script clock every 5 minutes (its `setupTriggers` makes all six triggers) ([ops-timer](https://github.com/Team-6220/team6220.org/blob/main/backend/apps-script/ops-timer/README.md)) | Sends Icarus changes to GitHub, and brings in anything the webhook missed. Reads at most 3 pages of issues per repository and pushes as many tasks as fit; the next run carries on |
 | `POST /api/ops-timer` `{ "job": "refreshEvents" }` | The same clock, once a day | Refreshes saved events' dates from The Blue Alliance |
 | `POST /api/ops-timer` `{ "job": "sendDeliveries" }` | The same clock, every 5 minutes | Sends Discord notifications that are waiting, retries failed ones, and sends each person's quiet-hours messages as one when their quiet hours end |
 | `POST /api/ops-timer` `{ "job": "runRsvpReminders" }` | The same clock, daily at 8 am | RSVP reminders to team members who haven't finished a form, the lead summary the morning it is due. Its own job because of the Wix call budget. See [Operations RSVP](Operations-RSVP#reminders) |
+| `POST /api/ops-timer` `{ "job": "runBizReminders" }` | The same clock, daily at 8 am | Business: 1-2-3-100 deadline reminders to students who are behind, and pitch follow-ups that are due. Its own job because of the Wix call budget. See [Operations Business](Operations-Business#notifications) |
 | `POST /api/ops-timer` `{ "job": "runReminders" }` | The same clock, every 15 minutes | Tasks due tomorrow or overdue, BOM lines waiting for a signature (one summary a day per mentor or booster), orders past their expected arrival. Each has a dedupe key, so nothing is sent twice |
 | `GET /api/calendar.ics` | Google Calendar and Apple Calendar (and anyone with the address) | The public calendar as an .ics feed: public meetings, competitions, events and breaks, with no notes, shifts or supervisors. No sign-in; cached for 15 minutes. Month → Export calendar links to it |
 | `POST /api/github-hook` | GitHub, when an issue changes | Brings that repository's change into Icarus at once |
@@ -367,6 +393,7 @@ Once, by someone with Wix admin and the team Google account.
    | `cal_events`, `cal_shifts` | **Admin** | Admin | See [Operations Calendar](Operations-Calendar#data). Members read them through `listRecords` |
    | `att_signins`, `att_kiosks`, `att_settings` | **Admin** | Admin | See [Operations Attendance](Operations-Attendance#data). Only the server reads or writes them |
    | `rsvp_forms`, `rsvp_answers`, `rsvp_settings` | **Admin** | Admin | See [Operations RSVP](Operations-RSVP#data). Only the server reads or writes them |
+   | `biz_sponsors`, `biz_grants`, `biz_settings`, `biz_choices`, `biz_restaurant`, `biz_student_grants`, `biz_pitches`, `biz_merch_sales`, `biz_templates`, `biz_answers`, `biz_emails`, `biz_benefits`, `biz_posts`, `biz_social`, `biz_packets` | **Admin** | Admin | See [Operations Business](Operations-Business#data). Only the server reads or writes them |
 
    BOM (same permissions for all four: read Site members, write Admin):
 
@@ -400,6 +427,7 @@ Once, by someone with Wix admin and the team Google account.
    | `GITHUB_SYNC_PAUSED` | `yes` stops GitHub sync at once |
    | `GITHUB_WEBHOOK_SECRET` | A long random text; the same value goes into the GitHub webhook |
    | `OPS_TIMER_SECRET` | 20 or more random characters; the same value goes into the timer script |
+   | `BIZ_FILES_URL`, `BIZ_FILES_SECRET` | The Business Drive and mail helper's `/exec` address and its secret, for 1-2-3-100 uploads and sponsor emails. See [Operations Business](Operations-Business#the-drive-and-mail-helper-backendapps-scriptbiz-files) |
    | `DISCORD_BOT_TOKEN` | The Discord bot's token, the same one Apollo has on the Pi, for sending notifications. When it's replaced, change it in both places |
    | `DISCORD_CLIENT_ID` | The bot application's ID (Discord Developer Portal → the application → General Information), for "Link with Discord" |
    | `DISCORD_CLIENT_SECRET` | Developer Portal → OAuth2 → Client secret, for "Link with Discord" |
