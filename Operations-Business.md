@@ -1,17 +1,17 @@
 # Business (`/apps/business`)
 
-> **Built (Dec 2026, [#319](https://github.com/Team-6220/team6220.org/pull/319)), not yet in the menu.** The sponsor and
+> **Live (Dec 2026, [#319](https://github.com/Team-6220/team6220.org/pull/319)).** The sponsor and
 > grant trackers, Stats, the whole **1-2-3-100** fundraising workflow, and Operations' sponsor emails, benefits, social posts
 > and packet moved from Google Sheets and Docs into the website, through `/api/ops` like the [Calendar](Operations-Calendar).
-> Part of the [Team Operations plan](Operations-Overview). Until the app is switched on, its addresses work but it is not
-> listed (`status: planned` in `packages/assets/data/apps.json`).
+> Part of the [Team Operations plan](Operations-Overview). The old tracker Sheet's sponsors and grants (2019–20, 2022–23,
+> 2025–26) were imported once in Dec 2026; the Sheet is no longer the source.
 
 ## Who sees what
 
 | Who | Does |
 | --- | --- |
 | Team members (`Team Member`) | Do their own **1-2-3-100**; see every company and grant's stage (so two people never pitch the same company) and **Stats**; copy the **Answer bank**; read the **Email templates**; download the **Sponsorship packet** |
-| Operations (`Subteam: Operations`) and leads (`bizApprover`) | Approve what students send, see everyone's status, send sponsor emails, change the templates, upload the packet, change the social post template |
+| Operations (`Subteam: Operations`) and leads (`bizApprover`) | Approve what students send, see everyone's status, send sponsor emails, change the templates, change the social post template. Web admins can also upload the packet (`packetUploader`) |
 | Leads | The 1-2-3-100 settings and the Answer bank |
 | Business role: Operations, leads, mentors and boosters | See contacts, amounts and notes; change anything on the trackers; use Sponsor benefits and mark posts |
 
@@ -30,7 +30,7 @@
 | | Sponsor emails | `/apps/business/emails` | Invitations, thank-you letters and the monthly update: ready to send, preview, send, sent log |
 | Resources | Email templates | `/apps/business/templates` | The master copy of every email, and "send a test of every template" |
 | | Answer bank | `/apps/business/bank` | Team facts (legal name, EIN, links) and long answers grant forms keep asking for |
-| | Sponsorship packet | `/apps/business/packet` | The PDF, its history; Operations and leads upload a new one |
+| | Sponsorship packet | `/apps/business/packet` | The PDF, its history; Operations, leads and web admins upload a new one. The main site's Sponsors page downloads the newest one |
 | | Social post template | `/apps/business/social` | The background picture and the two captions for the thank-you post |
 | Operations and leads | Approvals, Review, Everyone's status, 1-2-3-100 settings | `/apps/business/approvals`, `/review`, `/status`, `/settings` | Approve or send back plans and results, remind people, deadline, restaurant limit, reminders, live-list links, the pitch email copy address |
 
@@ -58,6 +58,9 @@
 - **Social posts.** Only Eagle and Griffin sponsors that reach 5. Received get one. The picture is drawn in the browser
   from the background PNG (made in Canva, 1080 × 1080) with the sponsor's name and tier; Operations downloads it, copies a
   caption, posts it on Instagram and LinkedIn, then marks it posted or skipped. Nothing is posted automatically.
+- **The packet is public.** `GET /api/sponsorship-packet.pdf` (no sign-in) sends the newest uploaded packet; until one is
+  uploaded, or if the Drive helper can't be reached, it sends people to `public/sponsorship-packet.pdf`. The Sponsors page
+  and the pitch screen link to it.
 - **Files** (restaurant flyers, proofs, applications, the packet, the social background) are kept in the team's Drive folder
   by the Business Apps Script, never in the repository (below).
 

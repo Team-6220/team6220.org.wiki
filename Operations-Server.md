@@ -254,7 +254,8 @@ leads, mentors and boosters, and **bizApprover** is Operations or a lead.
 | `bizTemplates` | team | The email templates and the pitch copy address |
 | `bizTemplateSave`, `bizSendEmail`, `bizTestEmails` | bizApprover | Change a template; send invitations, thank-yous or the update (one email each, in one batch call); send one test of every template to an address |
 | `bizEmails`, `bizBenefits`, `bizBenefitSet`, `bizLogoSet`, `bizPostMark`, `bizSocial`, `bizSocialImage` | business | Sponsor emails queue and log; benefits, logos and posts; the social template and its background |
-| `bizSocialSave`, `bizSocialBackground`, `bizPacketUpload` | bizApprover | Change the captions, upload the background (PNG, 4 MB) or the packet (PDF, 8 MB) |
+| `bizSocialSave`, `bizSocialBackground` | bizApprover | Change the captions, upload the background (PNG, 4 MB) |
+| `bizPacketUpload` | packetUploader (Operations, leads, web admins) | Upload a packet (PDF, 8 MB) |
 | `bizPacket`, `bizPacketFile` | team | The packet and its history; open one |
 | `bizBank` | team | The Answer bank |
 | `bizBankSave`, `bizBankRemove` | lead | Change it |
@@ -365,6 +366,7 @@ Wix hosting has no scheduler, and a request may only make 20 calls, so long jobs
 | `POST /api/ops-timer` `{ "job": "runRsvpReminders" }` | The same clock, daily at 8 am | RSVP reminders to team members who haven't finished a form, the lead summary the morning it is due. Its own job because of the Wix call budget. See [Operations RSVP](Operations-RSVP#reminders) |
 | `POST /api/ops-timer` `{ "job": "runBizReminders" }` | The same clock, daily at 8 am | Business: 1-2-3-100 deadline reminders to students who are behind, and pitch follow-ups that are due. Its own job because of the Wix call budget. See [Operations Business](Operations-Business#notifications) |
 | `POST /api/ops-timer` `{ "job": "runReminders" }` | The same clock, every 15 minutes | Tasks due tomorrow or overdue, BOM lines waiting for a signature (one summary a day per mentor or booster), orders past their expected arrival. Each has a dedupe key, so nothing is sent twice |
+| `GET /api/sponsorship-packet.pdf` | The main site's Sponsors page, and anyone with the address | The newest sponsorship packet uploaded in Business (no sign-in; cached 10 minutes). Redirects to `public/sponsorship-packet.pdf` until one is uploaded |
 | `GET /api/calendar.ics` | Google Calendar and Apple Calendar (and anyone with the address) | The public calendar as an .ics feed: public meetings, competitions, events and breaks, with no notes, shifts or supervisors. No sign-in; cached for 15 minutes. Month → Export calendar links to it |
 | `POST /api/github-hook` | GitHub, when an issue changes | Brings that repository's change into Icarus at once |
 
