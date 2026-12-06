@@ -162,20 +162,30 @@ Members can read the `bom_*` collections but not write them, so every BOM change
 | Action | Who | Sends | Returns |
 | --- | --- | --- | --- |
 | `saveBom` | lead | `bom` (`name`, `season`, `status`) | `bom` |
-| `createOrder` | lead | `order` (`bomId`, `projectId`, `customName`) | `order`, its default vendor `sections` |
+| `createOrder` | lead | `order` (`bomId`, `projectId`, `customName`) | `order` (it starts with no vendor boxes) |
 | `importOrder` | lead | `bomId`, `customName`, `sections` read from an old sheet | `order` |
-| `addSection` | team | `orderId`, `vendor` | `section` |
-| `saveLine` | team, Apollo | `line` (`sectionId`, `name`, `link`, `unitCost`, `quantity`, ...) | `line`, `signaturesCleared` |
-| `addLines` | team, Apollo | `sectionId`, `lines` (up to 100, pasted rows) | `lines`; all or none are saved |
+| `addSection` | team | `orderId`, `vendor` (leave out for an *Untitled vendor* box) | `section` |
+| `renameSection`, `removeSection` | team | `sectionId`, `vendor` (not once something is ordered) / an empty box | `section` |
+| `finalizeOrder`, `reopenOrder` | team | `orderId` (reopen: who finalized it, or a lead, and nothing ordered yet) | `order`; finalizing tells mentors and boosters |
+| `moveLines` | team | `lineIds`, `orderId` (lines not ordered; into the target's box for the same vendor) | `lines` |
+| `addPlaceholder` | team, Apollo | `name`, `quantity`, `link`, `unitCost`, `note`, `itemType`, `source`, `sourceNote`, `bomId` (default: the newest open BOM) | `placeholder`, `merged` (asking again adds to the quantity) |
+| `savePlaceholder`, `removePlaceholder` | team | `placeholder` / `placeholderId` | |
+| `approvePlaceholder` | team | `placeholderId`, `orderId`, `vendor` | `line`, `section` |
+| `saveVendor`, `removeVendor` | lead | `vendor` (`name`, optional small picture as a data address) / `vendorId` | `vendor` |
+| `savePreference`, `removePreference` | lead | `preference` (`kind` type or item, `key`, `vendor` from the list) / `preferenceId` | `preference` |
+| `bomArriving`, `bomWaiting` | team, Apollo / approver, Apollo | | `items` (ordered lines not all here / lines this person can still sign) |
+| `saveLine` | team, Apollo | `line` (`sectionId`, `name`, `link`, `unitCost`, `quantity`, ..., `afterLineId` to put a new line after another) | `line`, `signaturesCleared` |
+| `addLines` | team, Apollo | `sectionId`, `lines` (up to 100, pasted rows), `afterLineId` | `lines`; all or none are saved |
 | `removeLine` | team | `lineId` (only a line nobody has signed) | |
 | `reopenLine` | lead | `lineId` | `line` |
 | `signLines` | approver | `lineIds` (up to 200) | `signed`, `skipped` (with reasons), `total` |
 | `approveSection` | approver | `sectionId` | `section` |
-| `markOrdered` | approver | `sectionId`, `orderDate`, `finalTotal`, `expectedArrival` | `section`, `ordered`, `notReady` |
+| `setTotal` | approver | `sectionId`, `finalTotal` (with tax and shipping), `orderDate`, `expectedArrival` | `section` |
+| `setOrdered` | approver | `lineIds`, `ordered` (true needs Approval to Order, the total and two signatures; false only before anything arrived) | `lines` |
 | `receiveLines` | team, Apollo | `items` (`lineId`, `quantity`, optional `inventoryItemId`) | `lines` |
 | `linkLineToInventory` | team, Apollo | `lineId`, `inventoryItemId` | `line` |
 
-The rules: two signatures from two different people, each a Mentor or Booster; changing the item, link, cost or
+The rules: signing starts once the order is finalized (orders from before that existed count as finalized); two signatures from two different people, each a Mentor or Booster; changing the item, link, cost or
 quantity of a signed line removes its signatures; only fully signed lines in a section with Approval to Order can be
 ordered; an ordered line cannot be edited; a Supervisor can call none of these. `packages/data/test/bom-rules.test.ts`
 runs the same checks against this code and against the demo backend. `signLines` and `receiveLines` take up to 200
@@ -339,8 +349,10 @@ Actions open to Apollo today:
 | `receiveLines` | `items`: list of `lineId`, `quantity`, optional `inventoryItemId`, and `addToInventory: true` to add the quantity to the linked Inventory part | `lines` | `{ "action": "receiveLines", "apiKey": "...", "items": [{ "lineId": "...", "quantity": 4, "addToInventory": true }] }` |
 | `linkLineToInventory` | `lineId`, `inventoryItemId` | `line` | `{ "action": "linkLineToInventory", "apiKey": "...", "lineId": "...", "inventoryItemId": "PT-..." }` |
 
+Also open to Apollo: `addPlaceholder` (`name`, `quantity`, `link`, `note`, `itemType`, `sourceNote`), `bomArriving` and `bomWaiting`.
+
 Apollo reads BOMs, orders, sections and lines from the Wix collections (`bom_boms`, `bom_orders`, `bom_sections`,
-`bom_lines`). It cannot sign, approve or mark ordered.
+`bom_lines`, `bom_placeholders`, `bom_vendors`, `bom_preferences`). It cannot sign, approve or mark ordered.
 
 **Receiving into Inventory.** With `addToInventory: true`, the server adds the quantity to the line's linked
 Inventory part (its `inventoryItemId`, sent now or remembered from before). If the line isn't linked to a part, the

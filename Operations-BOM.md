@@ -1,6 +1,6 @@
 # BOM app (`/apps/bom`): plan
 
-> **Built (steps 0–6, Nov 2026); the "Not in the first release" items are still to do.** The real-data setup is in [Operations Setup](Operations-Setup).
+> **Built (steps 0–6, Nov 2026) and rebuilt like the Business screens in Dec 2026 (see "The screens"); the "Not in the first release" items are still to do.** The real-data setup is in [Operations Setup](Operations-Setup).
 > Part of the [Team Operations plan](Operations-Overview). Source: issues
 > [#147](https://github.com/Team-6220/team6220.org/issues/147) and
 > [#156](https://github.com/Team-6220/team6220.org/issues/156), and the BOM sheets in Google Drive ("BOM Template",
@@ -20,6 +20,37 @@ Single Items. Columns:
 
 Each vendor block also has an **Order Date** and an **Approval to Order** cell, a subtotal (before tax and shipping)
 and a total (what was really paid). The tab shows a grand total. The Mouser tab adds a vendor part number column.
+
+## The screens (rebuilt Dec 2026)
+
+The BOM uses the shared left menu like Business does. Each screen has its own address.
+
+| Menu | Address | What it does |
+| --- | --- | --- |
+| BOM picker (top of the menu) | | Chooses the season's BOM. Leads also get **New BOM** (`/apps/bom/newbom`, optionally from an old sheet's CSV) |
+| Orders | `/apps/bom/order?o=<id>` (`/apps/bom` opens the newest) | One order in three modes, below. The menu lists every order of the chosen BOM |
+| Needs my signature | `/apps/bom/sign` | Mentors and boosters: every line in a finalized order they can still sign, by vendor, picked with drag or shift-click, signed together |
+| Waiting to arrive | `/apps/bom/arriving` | Ordered lines not all here yet. The gold **Received** button asks how many arrived and what to do in Inventory (add to the part, make a new part, or don't track) |
+| New order | `/apps/bom/neworder` | Leads: plain, for a project, custom-named, or from an old sheet tab (CSV). A new order starts with **no vendor boxes** |
+| Vendor preferences | `/apps/bom/prefs` | The vendor list (each can have a picture), the vendor each item type usually goes to, and specific items; leads change them |
+| Spending | `/apps/bom/spending` | What is asked for on orders not placed yet, what was paid (with tax and shipping), by order and by vendor |
+
+### One order: Edit, Review, Order
+
+- **Edit.** Everyone on the team types in the boxes: item name, link, cost, quantity, a note (the notepad in the row's ⋯ menu). **Enter** moves to the same box
+  of the next row, and after the last row opens a new one; in the new-item row Enter goes across (name, link, cost, quantity) and the quantity's Enter saves it and opens the next.
+  Typing a name lists old items that match; **Tab** takes the highlighted one (its link and cost fill in when empty). A link shows without `https://www.` and is clipped when long; click into it to
+  see all of it, or use the ↗. **Add item below** is in the ⋯ menu; the **+** adds to the end. The **⋮⋮** handle picks rows (click, shift-click, or drag); picked rows can be copied
+  (Ctrl+C or Copy), moved to another order (**Move to…**) or removed. Ctrl+V with a vendor box clicked pastes rows after the picked row. **+ Add vendor** lists the vendors not already in the order,
+  and **Other…** adds an *Untitled vendor* box to rename (it is not added to the vendor list). When the order is ready, **Finalize order** tells mentors and boosters.
+- **Review.** Once finalized, mentors and boosters **Approve** (sign) a line, or **Approve all** for a vendor, or pick several and press **Approve picked**. A vendor whose lines all have two signatures gets **Approval to order**.
+- **Order.** Whoever places the order types the vendor's **order total** (tax and shipping included); only then can **Ordered** be ticked (and only for lines with two signatures in a box with Approval to Order). **Received** opens the same
+  dialog as Waiting to arrive. Ordered lines are frozen. The finalizer or a lead can **Reopen** an order until something is ordered.
+- **Placeholders** (top of Edit): things asked for with **Add to BOM** (Inventory, Icarus, the cut planner) or by Apollo wait here. Each shows its details (editable), a vendor box
+  filled from **Vendor preferences** (specific item first, then item type; "✓ Preferred vendor for electrical connectors"), and **Approve**, which makes a line in that vendor's box of the order you are looking at.
+  Asking again for something already waiting adds to its quantity.
+
+Orders from before Finalize existed count as finalized, so signing keeps working on them.
 
 ## Words
 
@@ -61,7 +92,8 @@ Draft ─▶ Signed 1/2 ─▶ Signed 2/2 (approved) ─▶ Ordered ─▶ Recei
 - A line needs a name, a link (or "in person"), a unit cost and a quantity before it can be signed.
 - An approver cannot sign the same line twice. An approver who added a line may sign it; the second signature must be
   someone else.
-- Only approved lines can be marked Ordered. A vendor section also needs an approver's Approval to Order.
+- Only approved lines can be marked Ordered. A vendor section also needs an approver's Approval to Order, and its order total entered first.
+- An order is signed only after it is **finalized** (the people who built it say it is ready).
 - Editing a signed line clears its signatures and says so before saving, so nobody approves one price and orders
   another.
 
@@ -79,12 +111,12 @@ Lines the approver has already signed, or that are not ready, are skipped and co
 
 ### Ordering
 
-The buyer's view of a vendor section (a Mentor or Booster) has:
+The buyer's view of a vendor section (a Mentor or Booster, on the **Order** tab) has:
 
 - **Open all links** for that vendor (#147), and a copyable list of part numbers and quantities.
 - A short checklist for whoever is ordering, including future booster volunteers (#147): the options (size, color,
   pack count) match the line; the price matches; then enter the **final total including tax and shipping**.
-- **Mark ordered**: sets the order date, who ordered, the final total and, if known, the expected arrival date.
+- The **order total** box, then **Ordered** ticks on each line: sets the order date, who ordered and the final total.
 - If the price at checkout is different from the signed price by more than a small amount (**Proposed:** $5 or 5%),
   the line goes back for signatures.
 
@@ -134,11 +166,11 @@ how many units to add.
 | Inventory | Receiving adds stock or creates items; low stock starts lines; suppliers are one shared list; an item page shows its open BOM lines |
 | Icarus | A task's "needs materials" can point at a line and shows its state; a project page shows its orders and what was spent |
 | Production | The cut planner can start a line for missing stock |
-| Apollo | Reads BOMs and totals, adds draft lines, reports "what is waiting for signatures" and "what was ordered but not received", and can **mark lines received and add them to Inventory**. Apollo can never sign, approve or mark ordered. See [Apollo](#apollo) |
+| Apollo | Reads BOMs and totals, **adds placeholders** (`addPlaceholder`: "add camera lens wipes to the BOM"), lists what is waiting for signatures (`bomWaiting`) and what is on its way (`bomArriving`), reports "what is waiting for signatures" and "what was ordered but not received", and can **mark lines received and add them to Inventory**. Apollo can never sign, approve or mark ordered. See [Apollo](#apollo) |
 
 ## Apollo
 
-Apollo, the team's Hermes agent, can receive deliveries, for example when someone tells it "the REV order came,
+Apollo, the team's Hermes agent, can **add a placeholder** (name, quantity, optional link, note and item type; it shows on the order screen as "Asked Apollo: ..." for a person to check, pick a vendor and approve), and can receive deliveries, for example when someone tells it "the REV order came,
 everything was in the box".
 
 - It uses the same receiving step as a person: for each line it adds the quantity to the linked Inventory item,
