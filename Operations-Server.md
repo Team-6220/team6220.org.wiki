@@ -20,6 +20,7 @@ exception: its reads go straight to Wix, its changes go through `/api/inventory`
 | `.../events.ts` | Looking events up on The Blue Alliance, and the daily `refreshEvents` job |
 | `.../github.ts` | Two-way sync between tasks and GitHub issues |
 | `.../env.ts`, `budget.ts` | What the server needs from Wix (small interfaces), and the counter that keeps each request inside Wix's 20 calls |
+| `packages/data/src/ops/server/archive.ts` | Archiving finished seasons into `ops_archive`, restoring them, the daily `archiveOldSeasons` job, and the Wix item-limit check: see [Data limits](Data-limits) |
 | `src/server/ops-*.ts`, `github-hook-route.ts` | The Astro routes, and `ops-env.ts`, the only file that calls the Wix SDK for this |
 | `backend/apps-script/ops-timer/` | The clock: Apps Script time triggers that call `/api/ops-timer` |
 
@@ -314,6 +315,21 @@ saved events that came from The Blue Alliance (the team's display name is kept).
 history as "dates changed" by "The Blue Alliance"; tasks are never moved automatically. Events that ended more than a
 week ago are left alone.
 
+### Archiving and the item limit (`archive.ts`)
+
+Wix allows only 4,000 items across all collections on this site's plan, and a full database refuses every save. See [Data limits](Data-limits) for the why and the runbook. A finished season's rows are packed into one `ops_archive` item; the screens still list them (`listRecords` and attendance read them back in). Every archive is stored, read back and compared **before** the live rows are removed.
+
+| Action | Who | Sends | Returns |
+| --- | --- | --- | --- |
+| `archiveAttendance` | peopleAdmin | `season` (a school year that is over, like `2025`) | `archived`: sign-ins packed into `att_signins:<season>` |
+| `archiveBom` | peopleAdmin | `bomId` (every order finalized) | `archived`: orders, sections and lines packed into `bom:<bomId>`; the BOM stays listed |
+| `archiveIcarus` | peopleAdmin | `seasonId` (ended, not the current season) | `archived`: tasks and comments packed into `icarus:<seasonId>`; archived tasks are read-only |
+| `restoreArchive` | peopleAdmin | `id` (like `att_signins:2025`) | `restored`: rows put back, then the archive item removed. Needs free items |
+| `listArchives` | peopleAdmin | | `archives` (`id`, `kind`, `key`, `name`, `count`) |
+| `dataUsage` | peopleAdmin | | `items`, `limit`, `percent`, `level` (`ok`, `warn` from 80%, `high` from 90%, `full`). Home shows web admins a warning from `warn` |
+
+The timer job `archiveOldSeasons` archives the oldest attendance season that is more than a year over, one per run. A full database answers every save with the error `database-full`.
+
 ### GitHub actions (`github.ts`)
 
 | Action | Who | Sends | Returns |
@@ -393,7 +409,8 @@ Wix hosting has no scheduler, and a request may only make 20 calls, so long jobs
 
 | Endpoint | Called by | Does |
 | --- | --- | --- |
-| `POST /api/ops-timer` `{ "job": "syncGithub" }` | The Apps Script clock every 5 minutes (its `setupTriggers` makes all six triggers) ([ops-timer](https://github.com/Team-6220/team6220.org/blob/main/backend/apps-script/ops-timer/README.md)) | Sends Icarus changes to GitHub, and brings in anything the webhook missed. Reads at most 3 pages of issues per repository and pushes as many tasks as fit; the next run carries on |
+| `POST /api/ops-timer` `{ "job": "syncGithub" }` | The Apps Script clock every 5 minutes (its `setupTriggers` makes all seven triggers) ([ops-timer](https://github.com/Team-6220/team6220.org/blob/main/backend/apps-script/ops-timer/README.md)) | Sends Icarus changes to GitHub, and brings in anything the webhook missed. Reads at most 3 pages of issues per repository and pushes as many tasks as fit; the next run carries on |
+| `POST /api/ops-timer` `{ "job": "archiveOldSeasons" }` | The same clock, daily at 3 am | Packs the oldest attendance season that is more than a year over into the archive, to stay under Wix's item limit ([Data limits](Data-limits)). Needs its trigger: run `setupTriggers` again after adding it |
 | `POST /api/ops-timer` `{ "job": "refreshEvents" }` | The same clock, once a day | Refreshes saved events' dates from The Blue Alliance |
 | `POST /api/ops-timer` `{ "job": "sendDeliveries" }` | The same clock, every 5 minutes | Sends Discord notifications that are waiting, retries failed ones, and sends each person's quiet-hours messages as one when their quiet hours end |
 | `POST /api/ops-timer` `{ "job": "runRsvpReminders" }` | The same clock, daily at 8 am | RSVP reminders to team members who haven't finished a form, the lead summary the morning it is due. Its own job because of the Wix call budget. See [Operations RSVP](Operations-RSVP#reminders) |
@@ -424,6 +441,7 @@ Once, by someone with Wix admin and the team Google account.
    | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole`, `photoUrl`, `discordId`, `discordDmChannelId` (text); `subteams` (tags); `active`, `deleted` (boolean); `prefs`, `notificationPrefs`, `supervisor` (object: the Calendar's supervisor paperwork) |
    | `ops_roster` | **Admin** | Admin | `studentId`, `firstName`, `lastName`, `grade`, `subteam`, `memberId` (text); `active` (boolean). Student IDs are private: never readable by members |
    | `ops_notifications` | **Admin** | Admin | `recipientId`, `kind`, `title`, `text`, `url`, `recordKind`, `recordId`, `createdAt`, `readAt`, `dedupeKey`, `expiresAt`, `discord`, `discordError`, `sentAt`, `push` (text); `discordTries` (number) |
+   | `ops_archive` | **Admin** | Admin | `kind` (`attendance`, `bom` or `icarus`), `key`, `name` (text); `count` (number); `rows` (object or array: the archived rows). One item per archived season or BOM; see [Data limits](Data-limits) |
    | `ops_link_codes` | **Admin** | Admin | `memberId`, `kind`, `hash`, `expiresAt` (text) |
    | `cal_events`, `cal_shifts` | **Admin** | Admin | See [Operations Calendar](Operations-Calendar#data). Members read them through `listRecords` |
    | `att_signins`, `att_kiosks`, `att_settings` | **Admin** | Admin | See [Operations Attendance](Operations-Attendance#data). Only the server reads or writes them |
@@ -493,7 +511,7 @@ Once, by someone with Wix admin and the team Google account.
    | --- | --- | --- |
    | `icarus_tasks`, `icarus_comments`, `production_parts`, `production_events` | Admin | Admin |
    | `bom_*`, `ops_history` | Admin | Admin |
-   | `ops_projects`, `ops_people`, `ops_counters`, `icarus_milestones`, `icarus_events`, `icarus_seasons`, `icarus_templates` | Admin | Admin |
+   | `ops_projects`, `ops_people`, `ops_counters`, `icarus_milestones`, `icarus_events`, `icarus_seasons`, `icarus_templates`, `ops_archive` | Admin | Admin |
    | `inventory_*` (Inventory reads straight from Wix) | Site members | Admin |
 
    Test it after a change: a member who calls the Wix Data API directly must be refused for every collection that is not

@@ -20,6 +20,10 @@ Jump to: [Setup and build](#setup-and-build) · [Version pins](#version-pins) ·
 - Symptoms of the wrong version: syntax errors from tools, "Unsupported engine" warnings, or a Wix CLI command refusing to
   run.
 
+### The apps say "The team's database is full" (or nothing new will save)
+
+Wix allows only 4,000 items across all collections on this site, and refuses every save at the limit. Archive the oldest finished season; see [Data limits](Data-limits).
+
 ### `ERR_PNPM_OUTDATED_LOCKFILE` / CI fails at "pnpm install --frozen-lockfile"
 
 You changed `package.json` (or a workspace package's) without updating `pnpm-lock.yaml`. Run `pnpm install` locally and

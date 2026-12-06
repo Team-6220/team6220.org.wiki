@@ -4,6 +4,7 @@
 - [How it fits together](Architecture)
 - [Tools explained](Tools-Explained)
 - [Troubleshooting](Troubleshooting)
+- [Data limits (Wix is full at 4,000 items)](Data-limits)
 
 **Making changes**
 - [Cookbook: small changes](Cookbook-Small-Changes)
