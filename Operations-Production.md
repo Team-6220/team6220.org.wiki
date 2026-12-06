@@ -1,12 +1,10 @@
 # Production app (`/apps/production`): plan
 
-> **Built (steps 0–6, Nov 2026); the "Not in the first release" items are still to do.** The real-data setup is in [Operations Setup](Operations-Setup).
+> **Rebuilt to the design in Dec 2026** (Design and Manufacturing roles from badges, tracker by subassembly, print queue, log). The real-data setup is in [Operations Setup](Operations-Setup).
 > Part of the [Team Operations plan](Operations-Overview). Source: issue
 > [#207](https://github.com/Team-6220/team6220.org/issues/207), the "Production Form" and "Production List" in
 > Google Drive, the "Production Tracker/To do list" doc, and the cut planner that already exists inside Inventory
 > ([DATA-MODEL.md](https://github.com/Team-6220/team6220.org/blob/main/apps/inventory/docs/DATA-MODEL.md)).
->
-> Issue #207 suggests the name "Production" in place of "Production Tracker". This plan uses **Production**.
 
 ## What it replaces
 
@@ -15,166 +13,115 @@
 | Production Form (Google Form) | **Design → Request a part** |
 | "Production List" sheet (Status, Manufacturer, Submitted, Designer, Part Name, CAD Link, Project, Materials, Quantity, Accuracy, Priority, Due Date, Method, Files) | **Manufacturing → Tracker** |
 | "To do list" doc where people type their name next to a part and "(unfinished)" | Claiming a part, and handing it back with a note |
-| Cut planner and "Mark as cut" inside Inventory (`inventory_production`) | **Manufacturing → Cut planner** and **Confirm cut** |
+| Cut planner and "Mark as cut" inside Inventory (`inventory_production`) | **Manufacturing → Cut planner** and **Confirm cut** when a part is finished |
 | A free cut-list website (like opticutter.com) for manual planning | **Manufacturing → Cut optimizer** |
 
-## Layout
+## Layout and who can do what
 
-Two main sections (from #207). Which screen goes in which section was set by the team on Nov 12, 2026 and differs
-from the issue: cutting belongs to Manufacturing, printing to Design.
+Each screen has its own address and menu item.
 
 ```
 /apps/production
-  Design          Request a part · Import from Onshape / STL · Print queue · My requests
-  Manufacturing   Tracker · Shapeoko pending · Cut planner · Cut optimizer
+  Design          Request a part · Requests · Print queue
+  Manufacturing   Tracker · Shapeoko pending · Cut planner · Cut optimizer · Log
+  (a part)        /apps/production/part?p=<id>: details, cut plan (the real stock piece drawn with its reserved spots), history and comments
 ```
 
-Every Team Member can use every screen, including Shapeoko setup. There are no Production badges. The app records
-who did each step.
+Who may do what comes from badges, checked on the server ([Operations Server](Operations-Server)). Everyone on the team can read every screen and comment. Leads can do everything.
+
+| Badge | Can |
+| --- | --- |
+| `Subteam: Design` (and Leads) | Request parts, edit their own requests (Leads: anyone's), **cancel** a part, edit a print, reorder the print queue |
+| `Subteam: Manufacturing` (and Leads) | **Claim**, pause and finish parts, set up and release Shapeoko parts, move prints along, plan cuts |
+
+A person on neither subteam can look but not change anything. Mentors and Boosters can look.
 
 ## A part
 
 | Field | Notes |
 | --- | --- |
-| Number | `PR-0123`, given by the server (kept from Inventory's `PR` prefix) |
-| Part name | "Same as CAD", as the form says |
-| Designer | The signed-in member who submitted it |
-| Project | From the shared project list (`p10`) |
-| Task | Optional link to a task (`t42`) |
-| CAD link, files | Onshape link; files stay in Google Drive or Onshape as links (Migration Plan) |
-| Material | Material type and thickness, from Inventory's lists (aluminum sheet, polycarbonate, tube, hex shaft, filament...) |
-| Size | Length and width (flat parts and tube), or length (shaft) |
-| Quantity | Each copy is tracked, so 3 of 4 can be done |
-| Method | **Handmade**, **Shapeoko (CNC)**, **3D print**, **Lathe / other** |
-| Accuracy | Tolerance, as on the form |
-| Priority, due date | As on the form |
-| Important details | Free text |
-| Stock piece | The Inventory raw material chosen by the cut planner |
+| Number | `PR-0123`, given by the server |
+| Part name | "Same as CAD" |
+| Designer | The signed-in member who requested it |
+| Subassembly | Free text with a picker of earlier names ("Elevator", "Intake"); the Tracker groups by it |
+| Task | Optional Icarus task. The project, due date and urgency come from the task. Without one the form asks for them |
+| CAD link, files | The Onshape link stays on the part. STL (prints) and STEP (Shapeoko) files are uploaded to Drive, or pasted as a link |
+| Material, thickness, size | From the method: handmade (sheet, polycarbonate, tube, bracket, hex shaft), Shapeoko (sheet, polycarbonate), print (PETG, PLA, TPU). Length and width are optional but let the Cut planner place it |
+| Quantity, accuracy | |
+| Method | Handmade, Shapeoko (CNC), 3D print |
 | Status | See below |
-| Manufacturer(s) | Everyone who worked on it, in order, with "finished" or "unfinished" and a note |
+| Claims | Everyone who worked on it, with when, and where the piece was put or left |
 
 ### Status
 
 ```
-Requested ─▶ (Shapeoko only) Pending setup ─▶ Ready ─▶ In progress ─▶ Cut / Printed ─▶ Done
-                                                          │  ▲
-                                                          ▼  │
-                                                     Handed back (unfinished, with a note and where the piece is)
-any state ─▶ Cancelled
+Pending setup (Shapeoko only) ─▶ Open ─▶ In progress ─▶ Done
+                                  ▲          │ Pause (says where it is)
+                                  └─ Paused ◀┘
+Prints: Queued · Next · Printing · Done (Failed goes back to Queued with the reason)
+Cancel requested ─▶ Cancelled
 ```
 
-- **Pending setup** (Shapeoko): a member who knows the Shapeoko sets the real stock size and toolpath, attaches the file, then
-  moves it to Ready (#207). The app records who released it.
-- **In progress:** a member taps **Claim**. Their name is stored even if they do not finish, which is what the
-  to-do doc did by hand.
-- **Handed back:** the member says it is unfinished, why, and where they left it.
-- **Cut / Printed:** see [Confirm cut](#confirm-cut-updates-inventory). **Done** is after any finishing (deburr,
-  tap, bend) and a check against the accuracy.
+- **Claim:** several people can claim a part. Claiming also claims its Icarus task; finishing the part marks the task done once all the task's parts are done.
+- **Finished ✓:** asks "Where did you put it?". For a part planned on Inventory stock this runs **Confirm cut** first (below).
+- **Pause:** asks where the piece was left. The part stays In progress while anyone else still has it.
+- **Cancel:** Design (or a Lead) asks. A part nobody started is cancelled at once; otherwise whoever claimed it must **Verify cancel** (they are notified).
 
 ## Design section
 
-### Request a part
-
-One form, short on a phone. It replaces the Google Form and never breaks the tracker's headings. Material, method
-and project are pickers, not typing. A designer can submit several parts at once.
-
-### Import from Onshape or an STL
-
-- **Onshape:** paste a document link. The backend reads the parts list with names, materials and bounding sizes
-  (API keys stay in the backend). The designer ticks the parts to request, fixes names, picks a method for each and
-  submits. Each part keeps its Onshape link.
-- **STL:** upload a file. The app reads it in the browser, shows a preview and the bounding size, and prefills the
-  form. The file itself is linked from Drive, not stored in Wix.
-- Working out the 2D outline of each flat part from an STL and nesting it automatically is **not** in this release
-  ([#220](https://github.com/Team-6220/team6220.org/issues/220), label `later`). Until then flat parts use their bounding rectangle or a DXF drawn by the designer.
-
-### Print queue
-
-A separate screen for 3D printed parts: file link, filament type and color, printer, estimated time and grams,
-order in the queue, who started it and when, result (printed, failed and why). Failed prints go back in the queue.
-Starting or watching a printer from the app comes later.
+- **Request a part:** pick how it is made first; the form follows. Only Design and Leads see it working.
+- **Requests:** every part, newest first. Click a cell to edit it (your own, or anyone's for Leads). A "Just my requests" toggle replaces the old My requests screen. Sort from the column headers; group by task, method, material, status or requester.
+- **Print queue:** the order is the priority. Drag a row (or use the arrows) to change it. Columns: part, filament, printer, estimate, status. "Add a print" opens the request form for a print.
 
 ## Manufacturing section
 
-### Tracker
-
-One list with filters (#207): material (sheet metal, polycarbonate, hex shaft, tube, 3D print), method, project,
-status, priority, "mine", "unclaimed". Sorted by priority, then due date. Each row shows part name, quantity done,
-material, method, who has it and the due date; opening it shows everything, the cut layout and the history.
-
-Big buttons for the shop floor: **Claim**, **Hand back**, **Confirm cut**, **Done**.
-
-### Shapeoko pending
-
-The list of Shapeoko parts waiting for setup. Any member can set the stock size, attach the
-toolpath and release a part to Ready. Everyone can see the list.
+- **Tracker:** parts grouped by subassembly with "1 of 4 made" and **Open subassembly**; filters for subassembly, method, mine and unclaimed. Each row has the buttons that fit: Claim, Finished ✓, Pause, Verify cancel.
+- **Shapeoko pending:** cards for parts waiting for setup. **Set up and release** takes the stock size, toolpath file and notes; the part becomes Open and records who released it. Manufacturing is notified when one arrives, and the menu shows the count.
+- **Log:** claimed, finished, paused, cancelled, edited and comments, by day, with the time taken. Filter by event, subassembly or person, "Just my tasks", and search.
 
 ### Cut planner
 
-Moved from Inventory and rebuilt in React. It works on the parts designers have requested.
-
-- For **tube** (and shafts): a 1D plan that fits the requested lengths into the stock lengths in Inventory with the
-  least waste, allowing for the saw's kerf.
-- For **flat parts on polycarbonate or aluminum sheet**: a 2D plan that places rectangles (or traced outlines the
-  planner already supports) on the stock pieces in Inventory, choosing pieces with the least waste.
-- The member planning the cuts picks requested parts from the tracker, sees the proposed layout drawn to scale, can
-  change which stock piece is used, and confirms. Handmade parts become **Ready**; Shapeoko parts land in
-  **Pending setup**. Parts can also be typed straight into the planner, named there, and added to the tracker.
-- Stock that is whole (rectangles, full lengths) is preferred over odd scraps, and the stock list can be filtered
-  the same way (#207).
-- **PDF / print export** of the cut list and layout for the shop.
-
-### Cut optimizer
-
-The same engine on its own page: type stock sizes and part sizes by hand, get a layout and a printable cut list,
-with nothing saved to the tracker or Inventory. This replaces the free website for one-off jobs.
-
-The engine is a small package with no screen code, so the planner, the optimizer page and tests all share it. It
-starts from the geometry already in Inventory (`JsPlanner.html`, `JsGeometry.html`) and uses open-source packing
-code where that is better ([Operations Architecture](Operations-Architecture#cut-engine)).
+Moved from Inventory and rebuilt in React. Unchanged rules: it works on Inventory's real stock, offcuts before full sheets, extra stock around each part (1/4 in by hand, 3/4 in or 1 in on the Shapeoko), and **Reserve these spots** so nobody cuts the same piece twice. Design and Leads can also type parts straight in; they become requests.
 
 ### Confirm cut updates Inventory
 
-When a member confirms a cut that used a stock piece:
+When someone finishes a part that has reserved spots, the stock piece is first replaced by what is left of it (Inventory's "Mark as cut" rule); leftovers are flagged to measure at the next audit. Cancelling a part gives its spots back.
 
-1. They check or correct the leftover shapes the planner predicted (or tap "no usable leftover").
-2. Inventory's raw material is replaced by the leftover pieces. This is the existing "Mark as cut" rule, reused.
-3. The leftovers are flagged **check at next audit** unless the member measured them right then (#207).
-4. Other planned parts that were placed on that stock piece are moved to a leftover if they still fit, or sent back
-   to the planner if they do not.
+### Cut optimizer
 
-Parts cut from stock that is not in Inventory (a member brought their own piece) skip steps 2 to 4.
+The design's optimizer, with nothing saved and Inventory untouched. Its engine is in `packages/cut-engine` (`dxf.ts`, `nest.ts`, `bars.ts`) and its look is the design's own stylesheet (the `.cutopt` rules in `apps/production/src/production.css`).
+
+- **2D Sheets:** guillotine ("rip-first") nesting with kerf. DXF files are read as real outlines (lines, arcs, circles, polylines, splines). **Interlock parts** tries pairs of parts against each other on a raster and packs the pairs that save material. Every cut is recorded, numbered and measured, on the screen and in the PDF. Settings: units, kerf, DXF scale, 90° rotation, show cut order / lengths / part sizes.
+- **1D Bars:** tube and shaft, longest first with 400 shuffled tries; leftovers at least the "reusable" length count as reusable, shorter ones as scrap.
+- **Choose from Inventory** and **Import from Production** fill the stock and part lists from the real data.
+- **Export PDF** makes the team's branded PDF in the browser (jsPDF 2.5.1; the Jura and Karnivore fonts and the logo are in `packages/assets`). It is a pure drawing of the result, one page per sheet.
+
+### Files
+
+Uploaded STL, STEP and toolpath files go to the team's Google Drive through the **Files helper**: the team's general file-store Apps Script on the programming account (`backend/apps-script/files`). Everything is kept under one Drive folder (Script Property `FILES_FOLDER`); each kind of file is an *area*, a folder of its own inside it. Production's is `production`, and the media gallery can add its own later. It is separate from the ops timer (an unattended clock) and from Business Files (which sends email as the business account). The Wix secrets are `TEAM_FILES_URL` and `TEAM_FILES_SECRET`. Each uploader gets a subfolder. The site never keeps the files. Opening one downloads it through the site, so nothing in Drive needs to be public. A pasted link also works, and until the helper is set up uploads say so and links still work.
 
 ## Connections
 
 | With | How |
 | --- | --- |
-| Inventory | Reads raw materials, material lists and locations; writes leftovers on Confirm cut. Inventory's Raw Materials tab gets a **Plan cuts** link here and loses its own planner |
+| Inventory | Reads raw materials, material lists and locations; writes leftovers on Confirm cut. Inventory's own Cut planner and Production page are gone: its Raw Materials tab has a **Plan cuts in Production** link instead. Its cut jobs (`inventory_production`) are still what a part's reserved spots are |
 | Icarus | A part can belong to a task and a project; the task shows the part's status. A part's due date defaults to its task's due date |
 | BOM | If no stock piece fits, the planner offers **Add to BOM** for the material |
-| Apollo | Lists parts by status, creates requests, reports "what is unclaimed and due this week" |
+| Apollo | **Lists** parts (`listParts`: by status, method, unclaimed, or due within N days, with a count of every status), **creates** requests and **comments**. It cannot claim, finish or cancel, which are for people with the Manufacturing and Design badges |
 
 ## Moving the existing data
 
-- `inventory_production` rows (cut-planner jobs) are copied into the new `production_parts` collection once, keeping
-  their `PR` numbers. Inventory's planner keeps working until the new one has been used at a real meeting, then it
-  is removed from Inventory's screen (the same rule Inventory used for the old Apps Script app).
-- The Production List sheet has no rows today, so nothing is imported from it. Old production tracker sheets stay in
-  Drive as history.
+- The Production List sheet had no rows, and no cut-planner jobs needed moving, so nothing was imported. Old production tracker sheets stay in Drive as history.
+- Inventory's own Cut planner and Production page were removed from its screens (Dec 2026), the same way the old Apps Script app was retired. The Apps Script files stay in `backend/apps-script/inventory` as the original; `apps/inventory/test/shim.test.ts` lists `JsPlanner.html` as removed on purpose.
 
-## Not in the first release
+## Not built yet
 
-Automatic 2D outlines and nesting from STL files, printer hookup, G-code generation, machine time estimates,
-tool wear tracking.
+Automatic 2D outlines and nesting from STL files ([#220](https://github.com/Team-6220/team6220.org/issues/220)), printer hookup, G-code generation, machine time estimates, tool wear tracking.
 
 ## Done means
 
-- A designer can request a part from a phone in under a minute, and from an Onshape link without retyping sizes.
-- A manufacturer can see what to make next, claim it, and hand it back unfinished with a note.
-- Confirming a cut changes the stock piece in Inventory with no second entry.
+- A designer can request a part from a phone in under a minute.
+- A manufacturer can see what to make next, claim it, and pause it with a note on where it is.
+- Finishing a part cut from Inventory stock changes the stock piece with no second entry.
 - A Shapeoko part shows who set it up and released it.
-- The cut planner's result for a test set of tubes and plates wastes no more material than the Inventory planner
-  does today.
-
----
-_Moved from `docs/operations/PRODUCTION.md` in the repo on 2026-11-21. This wiki page is now the source of truth._
+- Only Design can cancel and only Manufacturing can claim, and the server says so.

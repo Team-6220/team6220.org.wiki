@@ -91,8 +91,18 @@ A person with several badges gets everything any of them allows. The rules are i
 | `setSubteams` | peopleAdmin | `memberIds` (up to 50), `subteams` | `changed` |
 | `syncPeople` | peopleAdmin | | `people`, `added`, `removed`: copies the site's approved members into `ops_people` (name and @username) |
 | `listRecords` | viewer (a Guest sees only Icarus, projects, people and task history) | `collection` | `items`: every item of that collection (refused when it has 1000 or more) |
-| `saveRecord` | team | `collection` (`icarus_tasks`, `icarus_comments` or `production_parts`), `item` (`_id` to change one) | `item` |
-| `removeRecord` | team | `collection` (same three), `id` | |
+| `saveRecord` | team | `collection` (`icarus_tasks` or `icarus_comments`), `item` (`_id` to change one) | `item` |
+| `removeRecord` | team | `collection` (same two), `id` | |
+| `requestParts` | team + Design badge (Apollo too) | `parts` (1 to 50 part requests) | `parts`. A part's project and due date come from its task. Shapeoko parts start Pending setup and Manufacturing is notified |
+| `partStep` | team + badge | `partId`, `step` (`claim`, `pause`, `finish`, `release`, `verifyCancel`, `printStage`: Manufacturing; `requestCancel`: Design), `location`, `notes`, `stage`, `reason` | `part`. The rules are in `production/rules.ts`; claiming claims the part's Icarus task and finishing the last part marks it done |
+| `savePart` | team + Design badge (Apollo too) | `partId`, `changes` (name, subassembly, material, size, quantity, accuracy, priority, due date, task) | `part`. Your own requests, or anyone's if you are a Lead |
+| `listParts` | team (Apollo too) | `status` (one or a list), `method`, `unclaimed`, `dueWithinDays` | `parts` (up to 100, most urgent first: number, name, quantity, method, status, due date, who is working on it, where it is) and `counts` of every status |
+| `savePrint` | team + Design or Manufacturing badge | `partId`, `print` (printer, filament, estimates) | `part` |
+| `addPartComment` | team (Apollo too) | `partId`, `text` | |
+| `reorderPrints` | team + Design or Manufacturing badge | `ids` (the print queue in order) | `changed` |
+| `rememberCutPlan`, `clearCutPlan` | team + Manufacturing badge (clear: Design too) | `spots` (`partId`, `jobIds`, `stock`) / `partId` | |
+| `uploadPartFile` | team + Design or Manufacturing badge | `name`, `mime`, `data` (base64, up to 25 MB; STL, STEP, DXF, PDF, toolpath or picture) | `file` (`name`, `url`: `drive:<id>`). Stored by the team Files helper, area `production` (Wix secrets `TEAM_FILES_URL`, `TEAM_FILES_SECRET`) |
+| `getPartFile` | team | `partId`, `url` | `name`, `mime`, `data`: only for a file that is on that part |
 
 ### Your own account (`account.ts`)
 
@@ -477,7 +487,7 @@ Once, by someone with Wix admin and the team Google account.
 
    | Collections | Read | Insert / update / remove |
    | --- | --- | --- |
-   | `icarus_tasks`, `icarus_comments`, `production_parts` | Admin | Admin |
+   | `icarus_tasks`, `icarus_comments`, `production_parts`, `production_events` | Admin | Admin |
    | `bom_*`, `ops_history` | Admin | Admin |
    | `ops_projects`, `ops_people`, `ops_counters`, `icarus_milestones`, `icarus_events`, `icarus_seasons`, `icarus_templates` | Admin | Admin |
    | `inventory_*` (Inventory reads straight from Wix) | Site members | Admin |
@@ -486,7 +496,7 @@ Once, by someone with Wix admin and the team Google account.
    an inventory one, and the apps must still work for each role. (Tested 2026-11-21 as Guest only, Team Member, and no
    badges: all refused directly; the server answered each role as the table above says; a member with no badges is refused
    everything by the server.) To undo it, put the old permissions back: read **Site members** everywhere, and write
-   **Site members** on `icarus_tasks`, `icarus_comments`, `production_parts` and the `inventory_*` collections.
+   **Site members** on `icarus_tasks`, `icarus_comments` and the `inventory_*` collections (Production's two collections are written only by the server).
 
 There is nothing to deploy: the server is part of the website; it goes live with each release ([Deploy and CI](Deploy-and-CI#releasing-to-the-live-site)).
 On the static build (`pnpm dev`, tests) there is no `/api`, so the apps only work in demo mode (`?demo=lead`).
