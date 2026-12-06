@@ -1,5 +1,9 @@
 # Icarus, the tasks and Gantt app (`/apps/icarus`): plan
 
+> **Rebuilt to the design in Dec 2026** (the Gantt chart, Kanban board, Tasks, task page, Log, Projects, People and Plan the season, each
+> its own address). [The screens](#the-screens) below describes what is built; where an older section says something
+> different, this page's [screens](#the-screens) win.
+>
 > **Built (steps 0–6, Nov 2026); the "Not in the first release" items are still to do.** The real-data setup is in [Operations Setup](Operations-Setup).
 > Part of the [Team Operations plan](Operations-Overview). Source: issue
 > [#141](https://github.com/Team-6220/team6220.org/issues/141) and the Gantt chart sheets in Google Drive
@@ -7,6 +11,104 @@
 >
 > **Icarus** is the team's name for this app (decided Nov 12, 2026). The address, folder, data collections and
 > GitHub label all use it.
+
+## The screens
+
+Each screen has its own address and menu item.
+
+```
+/apps/icarus
+  Views    Gantt chart · Kanban board (/board) · Tasks (/all) · Log (/log)
+  Manage   Projects (/projects) · People (/people) · Plan the season (/plan)
+  (a task) /apps/icarus/task?t=<id>     ?new=1 starts one (&parent=, &project=, &subteam= fill it in)
+```
+
+Old links of the form `/apps/icarus?task=<id>` still work: they open the task page.
+
+| Who | Can |
+| --- | --- |
+| Leads | Everything: any task, projects, seasons, events, milestones, templates |
+| Team members | Create tasks; move, resize, change the status of, edit and comment on tasks they own or made; comment on any task |
+| Guests | Look at the Gantt chart, board, tasks, log and projects. Nothing else (People and Plan the season are for the team) |
+
+- **Gantt chart.** The design's grid: 22 px per day, the task and people columns pinned on the left, a group per subteam
+  (General only when it has something), then projects as boxes under each subteam they belong to, with that subteam's
+  tasks inside. A target date that comes up more than once ("Design review") is one ◆ row with a numbered ◆ for each.
+  Events are lines with their name; today is a white line; weekends are shaded; school breaks from the Calendar are shaded
+  gold. A bar's text says how long is left ("1w 4d left"). Options: show people, show time till the next event, show time
+  left, show subtasks, full screen. **Days / Weeks** switch the chart: Weeks squeezes it to one column a week, and the
+  header shows only each Sunday's date. Filters: project, All subteams / My subteam / My tasks, Hide done.
+  A task with only a due date starts the day it was added; one with only a start date runs to the end of the season.
+  - **Left click** a bar (or a task number) opens that task's page.
+  - **Drag** a bar to move it, drag an end to resize it. A task in a project stays inside the project's dates; a Lead can
+    move a project bar, which moves its tasks with it, but not shrink it past its tasks.
+  - **Drag across empty days** in a subteam's heading row (or a project's row) to make a task: a bar follows the mouse,
+    and on letting go the new task asks for its name (Enter saves, Esc cancels).
+  - **Right click a bar:** *Mark done* and *Delete* (red; only for people who may delete that task: its creator and Leads).
+    **Right click empty space:** *Add milestone* there (people who can plan the season).
+  - **Saving is instant.** Every change shows on the page at once and is sent to the server in the background, one at a
+    time and in order. The dot at the top right says *Saving…* or *All changes saved*; if one fails the page says why and
+    reloads what the server has. Leaving while something is still saving asks first.
+  - Members can move only tasks they own or made; Leads any task and any project. Guests can only look.
+  - Events set in Plan the season also show on the **Calendar** (as read-only competitions; they are changed in Icarus).
+  - **Export:** the sheet's CSV (TASK, OWNER(S), NOTES, STATUS, START, DUE), an **.icarus** file (JSON: the season's tasks,
+    milestones and the projects they use; people by name, subtasks pointing at their parent), or print.
+  - **Import:** an old Gantt sheet as CSV or XLSX (columns matched by name; a heading row with only a subteam's name starts
+    that subteam; `t12 Title` and `t12.1 Title` keep their numbers as parent and subtask; dates like 1/9, Jan 9 or a real
+    date cell; status as the icons or words) or an .icarus file. Tasks already in the season (same title and dates) are
+    skipped, so importing twice changes nothing. People are matched by name; names that aren't on the team are listed and
+    those tasks are left unassigned. A Lead importing an .icarus file also creates the projects it names.
+  - **On a phone** (700 px or narrower) the Gantt only *looks*, like the design's phone version: the left column is 64 px
+    and shows only the task number (`t4`, `t3.1`, with the design's lines to subtasks), the owners column is hidden, a
+    subteam's name runs across the chart columns and stays in place when you scroll sideways, and there is no dragging,
+    resizing, adding or right-click menu. A tap opens the task, where everything is edited.
+- **Kanban board.** Columns are status, subteam, person or label; drop a card on a column to set that on the task.
+  Projects get their own box. A ✓ on a card marks it done. On a phone the board only looks: no dragging and no ✓.
+- **Tasks.** Season tasks, each project's tasks, and tasks with no dates, as tables you can sort and group; search,
+  filters (subteam, people, project), "Just my tasks", and Open / Closed with counts. The **Tasks** menu item shows how many
+  open tasks are yours in the season on screen.
+- **Task page.** Title; a Markdown description with a toolbar (heading, bold, *italic*, quote, code, link, lists,
+  checklist), Write and Preview, and list handling on Enter and Tab. A triple-backtick block is a code block with a
+  **Copy** button. Typing `@` offers people (by name) and subteams, `t` tasks, `p` projects and `#` the open issues of the
+  GitHub repository (the task's issue repository, else its project's, else its season's); they become links (and
+  `@username` notifies that person; a person is shown by name, not username). Each checklist item in the preview can
+  become a task or a subtask. **Subtasks go two levels deep** (`t1`, `t1.2`, `t1.2.3`) and no further. **Attach files** goes
+  to the team's Drive (the Files helper's `icarus` area), and names download through the site. Below: the conversation
+  (comments can have files too) and the history.
+  - **Changes save the moment they are made** (the title after a short pause; the saving dot shows it). The description
+    has an **Update task** button; a new task has **Create task**. There is no Save changes button.
+  - **Add subtask** has a green **done** check (green button, white check) to its right. Clicking a section's heading in the
+    right-hand column opens it, the same as its gear.
+  The right-hand column: status, people, **labels** (free text; a label's colour comes from its name), project, subteam,
+  dates, relationships, the GitHub issue (**Create GitHub issue**, or **Link existing…** by number; a green dot means in
+  sync), and **needs materials** (tick a material when it has been received; the Inventory stock and **Add to BOM** show
+  for what hasn't), then the Production parts for the task.
+- **Log.** Started, done, edited (title, description, other), comments, reopened, cancelled and project changes, by day,
+  with the days a finished task took. Built from the history Icarus writes whenever a task is saved, plus the comments.
+- **Projects.** Cards with the project's colour (six to pick from, or any), its subteams, parts being made, BOM spending
+  and tasks done. Leads create and edit them, set the dates, and connect a GitHub repository.
+- **People.** Everyone's subteams and GitHub usernames; members change their own, Leads and Mentors anyone's.
+- **Plan the season.** Everything about seasons is here (the only place a season is chosen):
+  - **Seasons** table: each season with **Preview**, **Make current** and edit. The **current season** is the one everyone
+    sees; only one season is current. **Preview** shows another season on *your* screen only (kept in your browser;
+    nobody else sees it, and it never changes the current season).
+  - A season's page holds its details (name, dates, GitHub repository for `#` issues), its **Events** (looked up by code on
+    The Blue Alliance, or typed for a scrimmage; events belong to the season they are made in), its **Milestones**, a
+    **Save this season as a template** button, and a red trash button that deletes the season with its tasks, comments,
+    milestones and events after you type the season's name.
+  - **New season** has a **template** dropdown (blank, or a saved template), dates and an optional GitHub repository.
+  - **Templates** table: the saved templates.
+  - At the top of the sidebar every Icarus screen shows the season on screen as a plain **indicator** ("Current season", or
+    "Previewing: only you see this season"). It is not a selector.
+
+**People's usernames.** The @username people type is their name with no spaces plus the last four digits of their student ID
+from the roster, like `samlee4821`; someone with no student ID (a mentor, a parent) gets four made-up digits that they
+keep. Everywhere a person is shown, their name is shown instead of the username.
+
+**Old Gantt sheets.** The team's earlier Gantt charts in Google Drive were imported in Dec 2026 as seasons (2026
+Competition, Design Offseason 2025, Offseason 2025, Offseason 2025 To-Do, Summer Bot 2025, Beach Blitz 2024, Beach Blitz
+2022 and 2022 Regional: 175 tasks, their events and milestones). A sheet's owner names are kept in each task's notes
+(people are not matched to members), and ended seasons' tasks are marked done.
 
 ## What it replaces
 

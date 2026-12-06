@@ -16,7 +16,7 @@ exception: its reads go straight to Wix, its changes go through `/api/inventory`
 | `.../auth.ts` | Who is asking (the Wix session, or Apollo's key) and what their badges allow |
 | `.../shared.ts` | Numbers, history, projects, people and subteam badges |
 | `.../bom.ts` | BOM: orders, lines, signatures, ordering, receiving, import |
-| `.../icarus.ts` | Icarus: Leads-only changes to milestones, events, seasons and templates; tasks and comments for Apollo; the "needs attention" summary |
+| `.../icarus.ts` | Icarus: Leads-only changes to milestones, events, seasons and templates; task file upload and download; tasks and comments for Apollo; the "needs attention" summary |
 | `.../events.ts` | Looking events up on The Blue Alliance, and the daily `refreshEvents` job |
 | `.../github.ts` | Two-way sync between tasks and GitHub issues |
 | `.../env.ts`, `budget.ts` | What the server needs from Wix (small interfaces), and the counter that keeps each request inside Wix's 20 calls |
@@ -89,7 +89,7 @@ A person with several badges gets everything any of them allows. The rules are i
 | `saveProject` | lead | `project` (`_id` to change one) | `project` |
 | `setMySubteams` | team | `subteams` (names) | `subteams` |
 | `setSubteams` | peopleAdmin | `memberIds` (up to 50), `subteams` | `changed` |
-| `syncPeople` | peopleAdmin | | `people`, `added`, `removed`: copies the site's approved members into `ops_people` (name and @username) |
+| `syncPeople` | peopleAdmin | | `people`, `added`, `removed`: copies the site's approved members into `ops_people` (name and @username). The @username is the name with no spaces plus the last four digits of the member's student ID on the roster, or four made-up digits for someone with none, which they keep |
 | `listRecords` | viewer (a Guest sees only Icarus, projects, people and task history) | `collection` | `items`: every item of that collection (refused when it has 1000 or more) |
 | `saveRecord` | team | `collection` (`icarus_tasks` or `icarus_comments`), `item` (`_id` to change one) | `item` |
 | `removeRecord` | team | `collection` (same two), `id` | |
@@ -293,8 +293,10 @@ Tasks and comments are read and written with the generic `listRecords`, `saveRec
 
 | Action | Who | Sends | Returns |
 | --- | --- | --- | --- |
-| `saveIcarusRecord` | lead | `kind`: `milestone`, `event`, `season` or `template`; `record` (`_id` to change one) | `record` |
-| `removeIcarusRecord` | lead | `kind`, `id` | |
+| `saveIcarusRecord` | lead | `kind`: `milestone`, `event`, `season` or `template`; `record` (`_id` to change one). A season's `current` flag is exclusive: setting it clears it on every other season. A season may name a `githubRepo` | `record` |
+| `removeIcarusRecord` | lead | `kind`, `id`. Removing a season also removes its tasks, comments, milestones and the events only it used | |
+| `uploadTaskFile` | team | `name`, `mime`, `data` (base64, up to 25 MB; STL, STEP, DXF, PDF, picture, document, archive) | `file` (`name`, `url`: `drive:<id>`). Stored by the team Files helper, area `icarus` (Wix secrets `TEAM_FILES_URL`, `TEAM_FILES_SECRET`) |
+| `getTaskFile` | viewer | `taskId`, `url` | `name`, `mime`, `data`: only for a file that is on that task or on one of its comments |
 
 Only the fields listed for each kind in `ICARUS_KINDS` (`icarus.ts`) are saved; anything else in the request is dropped.
 
@@ -317,6 +319,8 @@ week ago are left alone.
 | Action | Who | Sends | Returns |
 | --- | --- | --- | --- |
 | `createGithubIssue` | team | `taskId` (the task's project must be connected to a `Team-6220/...` repository) | `task`, now linked |
+| `linkGithubIssue` | team | `taskId`, `number` (an issue that already exists in the task's project's repository; not a pull request, not one another task has) | `task`, now linked. Both sides are marked as just synced, so linking changes nothing on either until one is edited |
+| `listGithubIssues` | team | `repo` (a `Team-6220/...` repository) | `issues` (`number`, `title`): the open issues, for the `#` list in the task editor |
 | `syncGithubNow` | team | | `repos`, `pulled`, `pushed` |
 | `setGithubLogin` | team (own); Lead, Mentor, Web Admin (anyone's, with `memberId`) | `login`, optional `memberId` | `person` |
 
@@ -416,7 +420,7 @@ Once, by someone with Wix admin and the team Google account.
    | --- | --- | --- | --- |
    | `ops_counters` | Site members | Admin | `key` (text), `next` (number), `since` (text: where GitHub sync stopped, one row per repository) |
    | `ops_history` | Site members | Admin | `recordKind`, `recordId`, `actorId`, `actorName`, `action`, `summary`, `at`, `type` (text: what happened, for notifications, for example `person.approved`); `data` (object); `actorIsAgent` (boolean) |
-   | `ops_projects` | Site members | Admin | `number` (number); `name`, `description`, `status`, `githubRepo`, `startDate`, `endDate` (text); `subteams` (tags) |
+   | `ops_projects` | Site members | Admin | `number` (number); `name`, `description`, `status`, `githubRepo`, `startDate`, `endDate`, `color` (text, like `#2fb8a6`, or empty); `subteams` (tags) |
    | `ops_people` | Site members | Admin | `memberId`, `name`, `customName`, `firstName`, `lastName`, `username`, `githubLogin`, `discordName`, `signupRole`, `photoUrl`, `discordId`, `discordDmChannelId` (text); `subteams` (tags); `active`, `deleted` (boolean); `prefs`, `notificationPrefs`, `supervisor` (object: the Calendar's supervisor paperwork) |
    | `ops_roster` | **Admin** | Admin | `studentId`, `firstName`, `lastName`, `grade`, `subteam`, `memberId` (text); `active` (boolean). Student IDs are private: never readable by members |
    | `ops_notifications` | **Admin** | Admin | `recipientId`, `kind`, `title`, `text`, `url`, `recordKind`, `recordId`, `createdAt`, `readAt`, `dedupeKey`, `expiresAt`, `discord`, `discordError`, `sentAt`, `push` (text); `discordTries` (number) |
@@ -439,11 +443,11 @@ Once, by someone with Wix admin and the team Google account.
 
    | Collection | Read | Write | Fields |
    | --- | --- | --- | --- |
-   | `icarus_tasks` | Site members | **Site members** | `number`, `parentId`, `title`, `description`, `projectId`, `status`, `startDate`, `dueDate`, `notes`, `seasonId`, `createdBy`, `updatedAt` (text); `subteams`, `ownerIds`, `blockedBy`, `related` (tags); `needs` (array); `githubIssue` (object) |
-   | `icarus_comments` | Site members | **Site members** | `taskId`, `authorId`, `authorName`, `body`, `at` (text) |
+   | `icarus_tasks` | Site members | **Site members** | `number`, `parentId`, `title`, `description`, `projectId`, `status`, `startDate`, `dueDate`, `notes`, `seasonId`, `createdBy`, `updatedAt` (text); `subteams`, `ownerIds`, `blockedBy`, `related` (tags); `needs` (array; each `{ itemId, name, quantity, received }`); `githubIssue` (object); `labels` (tags); `files` (array of `{ name, url }`) |
+   | `icarus_comments` | Site members | **Site members** | `taskId`, `authorId`, `authorName`, `body`, `at` (text); `files` (array of `{ name, url }`) |
    | `icarus_milestones` | Site members | Admin | `name`, `date`, `seasonId`, `eventId` (text); `subteams` (tags) |
    | `icarus_events` | Site members | Admin | `code`, `displayName`, `officialName`, `startDate`, `endDate`, `location`, `source` (text) |
-   | `icarus_seasons` | Site members | Admin | `name`, `startDate`, `endDate` (text); `eventIds` (tags) |
+   | `icarus_seasons` | Site members | Admin | `name`, `startDate`, `endDate`, `githubRepo` (text); `eventIds` (tags); `current` (boolean: the season everyone sees; only one) |
    | `icarus_templates` | Site members | Admin | `name` (text); `tasks`, `milestones` (array) |
 
 3. **Wix secrets.** Wix dashboard → Developer Tools → Secrets Manager. Each is read only when an action needs it, so

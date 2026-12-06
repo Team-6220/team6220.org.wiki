@@ -86,6 +86,10 @@ made again. Supervisors on a shift whose times changed are taken off, and part 3
 | Supervisors | `/apps/calendar/supervisors` | Leads, mentors, boosters | Everyone with supervisor paperwork: approved month, shifts and hours supervised, status. **+ Add supervisor** picks an account; the pencil changes status and the five steps |
 | Become a supervisor | `/apps/calendar/become` | Anyone signed in, **even before a web admin approves their account** | Your five steps (Done / Waiting / Not yet). **I want to supervise** starts your paperwork and tells the leads, mentors and boosters |
 
+The Calendar's menu shows each person only what is for them: **Manage** is hidden from people who can't manage the Calendar, **My shifts** and **Become a supervisor** are hidden from team members (they are for supervisors and people who want to become one), and **Supervisors** is hidden from anyone who can't change supervisors. (Each menu item in `packages/assets/data/apps.json` can say `"for"` or `"unless"` roles; the Calendar tells the sidebar the person's roles.)
+
+Competitions and events set in **Icarus** (Plan the season) also show on the Calendar, as read-only competitions: they are changed in Icarus, and their page says so.
+
 How it works:
 
 - A supervisor's paperwork is kept **on their own account row** (`ops_people.supervisor`: `status` = `started`, `approved` or `inactive`; `steps`, five of `done`, `waiting` or ""; `approvedMonth`). There is no separate supervisor list.
