@@ -167,6 +167,7 @@ Members can read the `bom_*` collections but not write them, so every BOM change
 | `addSection` | team | `orderId`, `vendor` (leave out for an *Untitled vendor* box) | `section` |
 | `renameSection`, `removeSection` | team | `sectionId`, `vendor` (not once something is ordered) / an empty box | `section` |
 | `finalizeOrder`, `reopenOrder` | team | `orderId` (reopen: who finalized it, or a lead, and nothing ordered yet) | `order`; finalizing tells mentors and boosters |
+| `reorderLine` | team | `lineId`, `afterLineId` (a row of the same box, `^` for the top, empty for the bottom) | `line` |
 | `moveLines` | team | `lineIds`, `orderId` (lines not ordered; into the target's box for the same vendor) | `lines` |
 | `addPlaceholder` | team, Apollo | `name`, `quantity`, `link`, `unitCost`, `note`, `itemType`, `source`, `sourceNote`, `bomId` (default: the newest open BOM) | `placeholder`, `merged` (asking again adds to the quantity) |
 | `savePlaceholder`, `removePlaceholder` | team | `placeholder` / `placeholderId` | |

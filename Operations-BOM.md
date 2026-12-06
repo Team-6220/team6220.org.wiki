@@ -39,14 +39,14 @@ The BOM uses the shared left menu like Business does. Each screen has its own ad
 
 - **Edit.** Everyone on the team types in the boxes: item name, link, cost, quantity, a note (the notepad in the row's ⋯ menu). **Enter** moves to the same box
   of the next row, and after the last row opens a new one; in the new-item row Enter goes across (name, link, cost, quantity) and the quantity's Enter saves it and opens the next.
-  Typing a name lists old items that match; **Tab** takes the highlighted one (its link and cost fill in when empty). A link shows without `https://www.` and is clipped when long; click into it to
-  see all of it, or use the ↗. **Add item below** is in the ⋯ menu; the **+** adds to the end. The **⋮⋮** handle picks rows (click, shift-click, or drag); picked rows can be copied
-  (Ctrl+C or Copy), moved to another order (**Move to…**) or removed. Ctrl+V with a vendor box clicked pastes rows after the picked row. **+ Add vendor** lists the vendors not already in the order,
+  Typing a name lists old items that match; **Tab** takes the highlighted one (its link and cost fill in when empty) and goes on to the next box. A link shows without `https://www.` and is clipped when long; click into it to
+  see all of it, or use the ↗. **Add item below** is in the ⋯ menu; the **+** adds to the end. The **⋮⋮** handle only **drags** a row to a new place in its vendor box (a phone uses **Move up / Move down** in the ⋯ menu). **Click the empty space of a row** to pick it (Shift for a range, Ctrl or Cmd to add one; on a phone a checkbox does this); picked rows can be copied
+  (Ctrl+C or Copy), moved to another order (**Move to…**) or removed. **Click the thin line between rows** to add an item there. Ctrl+V with a vendor box clicked pastes rows after the picked row. **+ Add vendor** lists the vendors not already in the order,
   and **Other…** adds an *Untitled vendor* box to rename (it is not added to the vendor list). When the order is ready, **Finalize order** tells mentors and boosters.
 - **Review.** Once finalized, mentors and boosters **Approve** (sign) a line, or **Approve all** for a vendor, or pick several and press **Approve picked**. A vendor whose lines all have two signatures gets **Approval to order**.
 - **Order.** Whoever places the order types the vendor's **order total** (tax and shipping included); only then can **Ordered** be ticked (and only for lines with two signatures in a box with Approval to Order). **Received** opens the same
   dialog as Waiting to arrive. Ordered lines are frozen. The finalizer or a lead can **Reopen** an order until something is ordered.
-- **Placeholders** (top of Edit): things asked for with **Add to BOM** (Inventory, Icarus, the cut planner) or by Apollo wait here. Each shows its details (editable), a vendor box
+- **Placeholders** (top of Edit): things asked for with **Add to BOM** (Inventory's low-stock list and part editor, Icarus, the cut planner) or by Apollo wait here. Each shows its details (editable), a vendor box
   filled from **Vendor preferences** (specific item first, then item type; "✓ Preferred vendor for electrical connectors"), and **Approve**, which makes a line in that vendor's box of the order you are looking at.
   Asking again for something already waiting adds to its quantity.
 
