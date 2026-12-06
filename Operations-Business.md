@@ -24,17 +24,31 @@
 | | Grants | `/apps/business/grants` | Two grants: plan and application PDF for approval (with the **Kind** of grant and **Quick answers** from the Answer bank), then the submitted application |
 | | Sponsor pitches | `/apps/business/pitches` | Plan, the email built from the template, sent, follow-ups, the reply, the result |
 | | Merch | `/apps/business/merch` | Sales toward the goal |
-| Trackers | Sponsor tracker, Grant tracker | `/apps/business/sponsor-tracker`, `/grant-tracker` | Companies and grants by stage; prior sponsors; import from an earlier season |
+| Trackers | Sponsor tracker, Grant tracker | `/apps/business/sponsor-tracker`, `/grant-tracker` | Companies and grants by stage; prior sponsors. At the top: the **season** box, **+ Add**, **Import** (from a previous season, or a CSV file) and **Export**. Each row has an edit menu with the type of funder and **Delete** (grants also have their questions and answers) |
 | | Stats | `/apps/business/stats` | Money raised, stage counts, the 1-2-3-100 progress. The season picker is at the top of the left menu |
 | Sponsor management | Sponsor benefits | `/apps/business/benefits` | What each sponsor has been given for their tier, logos missing, what to do next, and the **thank-you posts** to make |
 | | Sponsor emails | `/apps/business/emails` | Invitations, thank-you letters and the monthly update: ready to send, preview, send, sent log |
-| Resources | Email templates | `/apps/business/templates` | The master copy of every email, and "send a test of every template" |
+| Resources | Email templates | `/apps/business/templates` | The master copy of every email, "send a test of every template", and "Check that sending works" |
 | | Answer bank | `/apps/business/bank` | Team facts (legal name, EIN, links) and long answers grant forms keep asking for |
 | | Sponsorship packet | `/apps/business/packet` | The PDF, its history; Operations, leads and web admins upload a new one. The main site's Sponsors page downloads the newest one |
 | | Social post template | `/apps/business/social` | The background picture and the two captions for the thank-you post |
 | Operations and leads | Approvals, Review, Everyone's status, 1-2-3-100 settings | `/apps/business/approvals`, `/review`, `/status`, `/settings` | Approve or send back plans and results, remind people, deadline, restaurant limit, reminders, live-list links, the pitch email copy address |
 
 ## The rules
+
+- **Operations aren't held to the 1-2-3-100 limits.** Operations and leads (`bizApprover`) can fill out restaurant days, grants,
+  pitches and merch as many times as they need (up to 25 of each), without picking an option first, and the team's restaurant-day
+  limit does not stop them. What they send is **approved on the spot** (no waiting for each other), so their buttons say
+  "Save and move to step 2" instead of "Send to Operations for approval".
+- **Type of funder** (the grant kinds: FIRST, Local, Corporate, Foundation, Government) is on every sponsor, grant and pitch. A pitch
+  plan needs it; it is copied to the Sponsor tracker, and a grant that is added to the Sponsor tracker brings it. A **Local** funder
+  puts the word Local in a pitch email's subject (the optional `[Local?]` field). The contact name on a pitch is optional.
+- **Grant questions** are pairs (a question and our answer), added and removed one by one in the grant's edit menu. They show in the
+  Answer bank under Longer answers. Anyone on the team can add a question and answer to the Answer bank; leads change or remove them.
+- **Show in roster.** A person with `showInRoster` set to false (an alt or test account) is skipped by the exempt list, Everyone's
+  status, the 1-2-3-100 reminders and RSVP. See the Site Management issue for the toggle.
+- **Slow things show they are working** (sending the tests, downloading the packet, uploading): the button changes its words and a
+  small spinner says to wait. Uploads can be up to 25 MB.
 
 - **Plan, then result.** Each 1-2-3-100 item has a *plan* (Operations approves before the student starts) and a *result*
   (Operations approves to make it count). An approved sponsor result updates the Sponsor tracker; an approved grant result
@@ -91,7 +105,10 @@ All collections are **Admin-only** in Wix (the server decides who sees which fie
 ## The Drive and mail helper (`backend/apps-script/biz-files/`)
 
 A small Apps Script web app that runs as `business@team6220.org`. The website calls it for two things: keeping files in a
-Drive folder, and sending the sponsor emails (it fetches the logo from `team6220.org` and puts it inside each email).
+Drive folder, and sending the sponsor emails. The team logo is kept inside the script (`LOGO_PNG_BASE64`) and put inside each email
+as `cid:logo`, so sending never depends on fetching a picture. It only has permission to send mail, not to read it. Run the
+`authorize` function once after pasting new code, then deploy a new version. **Email templates → Check that sending works** shows
+whether Drive, email and the logo work, and a refusal now says why.
 Wix allows only a few outside calls per request, so the server sends a whole batch of emails in **one** call.
 
 | Where | What |

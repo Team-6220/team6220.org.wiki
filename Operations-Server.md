@@ -245,6 +245,8 @@ leads, mentors and boosters, and **bizApprover** is Operations or a lead.
 | `bizSponsors`, `bizGrants` | team | The tracker rows of a season. Contacts, amounts and notes only for **business** |
 | `bizAddSponsor`, `bizAddGrant` | team | Add a company or grant |
 | `bizSaveSponsor`, `bizSaveGrant`, `bizImportSponsors`, `bizImportGrants`, `bizGrantToSponsor` | business | Change a row, import an earlier season, turn a received grant into a sponsor row |
+| `bizImportSponsorsCsv`, `bizImportGrantsCsv` | business | Add rows read from a CSV file (the browser reads the file; duplicates and unusable rows are skipped and listed) |
+| `bizDeleteSponsor`, `bizDeleteGrant` | business | Take a company or grant off its tracker |
 | `bizStats` | team | The season's numbers |
 | `bizMy`, `bizPick`, `bizItemSave`, `bizItemSend`, `bizAttach`, `bizFile`, `bizPitchSent`, `bizPitchReply`, `bizFollowUpSent`, `bizMerchAdd`, `bizMerchRemove`, `bizMerchDone`, `bizDistance` | team | A student's own 1-2-3-100 (files go to Drive through the Business helper; `bizDistance` uses Nominatim) |
 | `bizApprovals`, `bizReview`, `bizStatus` | business | What is waiting, one student's records, everyone's standing |
@@ -258,6 +260,9 @@ leads, mentors and boosters, and **bizApprover** is Operations or a lead.
 | `bizPacketUpload` | packetUploader (Operations, leads, web admins) | Upload a packet (PDF, 8 MB) |
 | `bizPacket`, `bizPacketFile` | team | The packet and its history; open one |
 | `bizBank` | team | The Answer bank |
+| `bizBankAdd` | team | Add a question and answer (a long answer) |
+| `bizRoster` | business | The team members shown in the roster, for the exempt list |
+| `bizHelperCheck` | bizApprover | Asks the Drive and mail helper what works |
 | `bizBankSave`, `bizBankRemove` | lead | Change it |
 
 ### Icarus actions (`icarus.ts`)
