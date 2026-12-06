@@ -260,6 +260,7 @@ leads, mentors and boosters, and **bizApprover** is Operations or a lead.
 | `bizPacketUpload` | packetUploader (Operations, leads, web admins) | Upload a packet (PDF, 8 MB) |
 | `bizPacket`, `bizPacketFile` | team | The packet and its history; open one |
 | `bizBank` | team | The Answer bank |
+| `bizPitchSend` | team | Send a pitch email or follow-up with the newest packet attached (via the helper), copy the settings' addresses, mark it sent |
 | `bizBankAdd` | team | Add a question and answer (a long answer) |
 | `bizRoster` | business | The team members shown in the roster, for the exempt list |
 | `bizHelperCheck` | bizApprover | Asks the Drive and mail helper what works |

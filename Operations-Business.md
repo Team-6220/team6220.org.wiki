@@ -40,6 +40,10 @@
   pitches and merch as many times as they need (up to 25 of each), without picking an option first, and the team's restaurant-day
   limit does not stop them. What they send is **approved on the spot** (no waiting for each other), so their buttons say
   "Save and move to step 2" instead of "Send to Operations for approval".
+- **Pitch emails are sent by the app.** On a student's pitch page, **Send it with the packet attached** (and **Send follow-up 1/2**) sends the email
+  from `business@team6220.org` through the helper, attaches the newest sponsorship packet, copies the addresses in the 1-2-3-100
+  settings (**Pitch emails** box; leads change it), sets replies to `operations@team6220.org`, and marks the pitch sent (follow-up
+  reminders start, the company goes to the Sponsor tracker as Pending). Students can still open Gmail themselves; no packet is attached then.
 - **Type of funder** (the grant kinds: FIRST, Local, Corporate, Foundation, Government) is on every sponsor, grant and pitch. A pitch
   plan needs it; it is copied to the Sponsor tracker, and a grant that is added to the Sponsor tracker brings it. A **Local** funder
   puts the word Local in a pitch email's subject (the optional `[Local?]` field). The contact name on a pitch is optional.
@@ -65,6 +69,7 @@
   `[Company]` are filled in; a paragraph that is only an empty field (for example `[About]`) is left out.
 - **Invitations.** Operations picks the event on the Sponsor emails screen (any upcoming competition or event on the
   Calendar). There is no flag on Calendar events.
+- **Benefits have no due dates.** The to-do list on Sponsor benefits only holds the monthly update, requested benefits and posts to make.
 - **Benefits** come from the tier: Lion, Eagle and Griffin each get their own and everything below (`DEFAULT_BENEFITS` in
   `business/types.ts`). The thank-you, regular updates and invitations tick by themselves when the matching email is sent;
   the social post ticks when it is marked posted; the rest are changed by hand (To do, Requested, Scheduled, Done, Not
