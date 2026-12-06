@@ -43,7 +43,7 @@
 - **Pitch emails are sent by the app.** On a student's pitch page, **Send it with the packet attached** (and **Send follow-up 1/2**) sends the email
   from `business@team6220.org` through the helper, attaches the newest sponsorship packet, copies the addresses in the 1-2-3-100
   settings (**Pitch emails** box; leads change it), sets replies to `operations@team6220.org`, and marks the pitch sent (follow-up
-  reminders start, the company goes to the Sponsor tracker as Pending). Students can still open Gmail themselves; no packet is attached then.
+  reminders start, the company goes to the Sponsor tracker as Pending). The pitch page then says which packet went out (`sentPacket`). Students can still open Gmail themselves; no packet is attached then.
 - **Type of funder** (the grant kinds: FIRST, Local, Corporate, Foundation, Government) is on every sponsor, grant and pitch. A pitch
   plan needs it; it is copied to the Sponsor tracker, and a grant that is added to the Sponsor tracker brings it. A **Local** funder
   puts the word Local in a pitch email's subject (the optional `[Local?]` field). The contact name on a pitch is optional.
@@ -112,8 +112,10 @@ All collections are **Admin-only** in Wix (the server decides who sees which fie
 A small Apps Script web app that runs as `business@team6220.org`. The website calls it for two things: keeping files in a
 Drive folder, and sending the sponsor emails. The team logo is kept inside the script (`LOGO_PNG_BASE64`) and put inside each email
 as `cid:logo`, so sending never depends on fetching a picture. It only has permission to send mail, not to read it. Run the
-`authorize` function once after pasting new code, then deploy a new version. **Email templates → Check that sending works** shows
-whether Drive, email and the logo work, and a refusal now says why.
+`authorize` function once after pasting new code, then deploy a new version (Deploy → Manage deployments → pencil → New version, so the `/exec` address stays the same).
+**Email templates → Check that sending works** shows the helper's version (the app refuses to attach the packet through a copy older than `HELPER_VERSION`, which lives in both `Code.gs` and
+`business/emailHtml.ts`), whether Drive, email and the logo work, and whether the newest packet can be attached. **Send a test of every template** attaches the packet to the three pitch emails.
+An email with both the logo and the packet is built by the helper itself (`sendWithFile_`, through the Gmail advanced service in `appsscript.json`), because Gmail's own send turns the inline logo into a second attachment.
 Wix allows only a few outside calls per request, so the server sends a whole batch of emails in **one** call.
 
 | Where | What |
